@@ -24,5 +24,6 @@
       "tool-once/*": ["./src/*.ts"]
     }
   },
-  "include": ["src", "test", "examples", "*.config.ts"]
+  "include": ["src", "test", "examples", "*.config.ts"],
+  "exclude": ["examples/app"]
 }

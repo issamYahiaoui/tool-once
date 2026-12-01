@@ -46,6 +46,20 @@ jobs:
       - run: pnpm coverage
       - run: pnpm build
       - run: pnpm example
+      - run: pnpm --filter tool-once-example-app build
+      - run: pnpm --filter tool-once-example-app demo
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f examples/app/Dockerfile -t tool-once-example .
+      - name: Smoke-test the container
+        run: |
+          docker run -d --rm --name app -p 3000:3000 tool-once-example
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ -o page.html && break; sleep 1; done
+          grep -q 'Same result in every SDK' page.html
+          docker stop app
 
   release:
     needs: [check]

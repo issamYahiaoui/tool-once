@@ -59,12 +59,14 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter tool-once-example-app typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "example": "pnpm build && node examples/basic.ts",
-    "commitlint": "commitlint --last"
+    "commitlint": "commitlint --last",
+    "example:app": "pnpm build && pnpm --filter tool-once-example-app build",
+    "demo": "pnpm build && pnpm --filter tool-once-example-app demo"
   },
   "peerDependencies": {
     "zod": "^4.0.0",

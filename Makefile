@@ -1,4 +1,4 @@
-.PHONY: install dev build lint typecheck test coverage example clean
+.PHONY: install dev build lint typecheck test coverage example clean app demo docker
 
 install:
 	pnpm install --frozen-lockfile
@@ -26,3 +26,12 @@ example:
 
 clean:
 	pnpm clean
+
+app:
+	pnpm example:app
+
+demo:
+	pnpm demo
+
+docker:
+	docker compose up --build
