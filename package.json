@@ -57,9 +57,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "lint": "eslint . && prettier --check .",
+    "lint": "pnpm build && eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
+    "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
