@@ -1,0 +1,62 @@
+{
+  "name": "tool-once",
+  "version": "0.0.0",
+  "description": "Define an agent tool once in TypeScript; use it in every SDK and over MCP.",
+  "license": "MIT",
+  "author": "Issam Yahiaoui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/issamYahiaoui/tool-once.git"
+  },
+  "keywords": [
+    "agent",
+    "tools",
+    "llm",
+    "mcp",
+    "zod",
+    "function-calling"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "example": "pnpm build && node examples/basic.ts"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
