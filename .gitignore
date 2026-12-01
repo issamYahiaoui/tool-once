@@ -8,3 +8,5 @@ coverage/
 .DS_Store
 .next/
 next-env.d.ts
+site/dist/
+.wrangler/

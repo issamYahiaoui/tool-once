@@ -1,0 +1,12 @@
+// Static site for tool-once on Cloudflare Workers static assets (STANDARDS 4.12).
+// Built by `node scripts/build-site.ts` into site/dist; deployed only by CI after a release.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tool-once",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}
