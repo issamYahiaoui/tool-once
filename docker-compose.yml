@@ -1,0 +1,14 @@
+# Brings up everything: the example app on http://localhost:3000.
+# Runs on deterministic fake providers unless keys are set in .env (see .env.example).
+services:
+  app:
+    build:
+      context: .
+      dockerfile: examples/app/Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
