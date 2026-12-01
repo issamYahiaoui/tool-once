@@ -7,20 +7,28 @@ export interface ProviderConfig {
   readonly model: string;
 }
 
-export function anthropicConfig(env = process.env): ProviderConfig {
+type Env = Readonly<Record<string, string | undefined>>;
+
+/** Empty strings count as unset: docker compose passes `${VAR:-}` through as "". */
+function read(env: Env, name: string): string | undefined {
+  const value = env[name]?.trim();
+  return value === '' ? undefined : value;
+}
+
+function providerConfig(env: Env, prefix: string, defaultModel: string): ProviderConfig {
+  const apiKey = read(env, `${prefix}_API_KEY`);
   return {
-    live: Boolean(env.ANTHROPIC_API_KEY),
-    apiKey: env.ANTHROPIC_API_KEY ?? 'fake-key',
-    baseURL: env.ANTHROPIC_BASE_URL,
-    model: env.ANTHROPIC_MODEL ?? 'claude-sonnet-5-5',
+    live: apiKey !== undefined,
+    apiKey: apiKey ?? 'fake-key',
+    baseURL: read(env, `${prefix}_BASE_URL`),
+    model: read(env, `${prefix}_MODEL`) ?? defaultModel,
   };
 }
 
-export function openAIConfig(env = process.env): ProviderConfig {
-  return {
-    live: Boolean(env.OPENAI_API_KEY),
-    apiKey: env.OPENAI_API_KEY ?? 'fake-key',
-    baseURL: env.OPENAI_BASE_URL,
-    model: env.OPENAI_MODEL ?? 'gpt-5-mini',
-  };
+export function anthropicConfig(env: Env = process.env): ProviderConfig {
+  return providerConfig(env, 'ANTHROPIC', 'claude-sonnet-5-5');
+}
+
+export function openAIConfig(env: Env = process.env): ProviderConfig {
+  return providerConfig(env, 'OPENAI', 'gpt-5-mini');
 }
