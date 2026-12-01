@@ -1,5 +1,6 @@
 /** Stable machine-readable codes carried by every error this library throws. */
-export type ToolErrorCode = 'invalid_definition' | 'invalid_arguments' | 'execution_failed';
+export type ToolErrorCode =
+  'invalid_definition' | 'invalid_arguments' | 'execution_failed' | 'unknown_tool';
 
 /** One validation problem, independent of the schema library and of any provider format. */
 export interface ToolIssue {
@@ -14,6 +15,8 @@ export interface ToolIssue {
 /** Base class: `instanceof ToolOnceError` catches everything thrown by this library. */
 export abstract class ToolOnceError extends Error {
   abstract readonly code: ToolErrorCode;
+  /** The tool the error is about (the requested name for `unknown_tool`). */
+  abstract readonly toolName: string;
 }
 
 /** The tool definition itself is unusable (bad name, non-object input schema, ...). */
@@ -54,6 +57,44 @@ export class ToolExecutionError extends ToolOnceError {
   ) {
     super(`Tool "${toolName}" failed: ${describe(cause)}`, { cause });
   }
+}
+
+/** A call named a tool that is not in the toolbox. */
+export class ToolNotFoundError extends ToolOnceError {
+  readonly code = 'unknown_tool';
+  override readonly name = 'ToolNotFoundError';
+
+  constructor(
+    readonly toolName: string,
+    readonly available: readonly string[],
+  ) {
+    super(`Unknown tool "${toolName}". Available: ${available.join(', ') || '(none)'}`);
+  }
+}
+
+/**
+ * The provider-neutral error body every format sends back to the model, so an invalid call
+ * reads the same whether it came through Anthropic, OpenAI, the AI SDK, LangChain or MCP.
+ */
+export interface ToolErrorPayload {
+  readonly error: {
+    readonly code: ToolErrorCode;
+    readonly tool: string;
+    readonly message: string;
+    readonly issues?: readonly ToolIssue[];
+  };
+}
+
+/** Builds the payload for any error this library throws. */
+export function toErrorPayload(error: ToolOnceError): ToolErrorPayload {
+  return {
+    error: {
+      code: error.code,
+      tool: error.toolName,
+      message: error.message,
+      ...(error instanceof ToolInputError ? { issues: error.issues } : {}),
+    },
+  };
 }
 
 function formatIssues(issues: readonly ToolIssue[]): string {

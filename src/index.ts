@@ -10,11 +10,27 @@ export {
   type ToolResult,
 } from './core/define-tool.js';
 export {
+  toErrorPayload,
   ToolDefinitionError,
   ToolExecutionError,
   ToolInputError,
+  ToolNotFoundError,
   ToolOnceError,
   type ToolErrorCode,
+  type ToolErrorPayload,
   type ToolIssue,
 } from './core/errors.js';
-export type { InputSchema, JsonObjectSchema } from './core/schema.js';
+export { encodeError, encodeValue, type JsonValue } from './core/encode.js';
+export { isDestructive, sourceOf, SOURCE_TOOL, type Exported } from './core/marker.js';
+export type { InputSchema, JsonObjectSchema, JsonSchemaTarget } from './core/schema.js';
+export { createToolbox, type Toolbox, type ToolSource } from './application/toolbox.js';
+export {
+  dispatch,
+  dispatchAll,
+  inspect,
+  type CallOutcome,
+  type DispatchOptions,
+  type InspectedCall,
+  type ParsedCall,
+  type ToolCallFormat,
+} from './application/dispatch.js';

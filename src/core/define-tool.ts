@@ -55,6 +55,15 @@ export interface Tool<Input extends InputSchema = InputSchema, Output = unknown>
    * @throws ToolExecutionError when `execute` throws.
    */
   readonly run: (args: unknown, context?: ToolCallContext) => Promise<Awaited<Output>>;
+  /**
+   * Executes arguments an SDK has already parsed with `input` (LangChain, MCP servers),
+   * with the same error mapping as `run`.
+   * @throws ToolExecutionError when `execute` throws.
+   */
+  readonly runParsed: (
+    args: z.output<Input>,
+    context?: ToolCallContext,
+  ) => Promise<Awaited<Output>>;
 }
 
 /** Any tool, whatever its input and output types. */
@@ -79,16 +88,23 @@ export function defineTool<Input extends InputSchema, Output>(
   const inputJsonSchema = toJsonObjectSchema(config.name, config.input);
   const { name, input, execute } = config;
 
+  const runParsed = async (
+    args: z.output<Input>,
+    context: ToolCallContext = {},
+  ): Promise<Awaited<Output>> => {
+    try {
+      return await execute(args, context);
+    } catch (error) {
+      throw error instanceof ToolOnceError ? error : new ToolExecutionError(name, error);
+    }
+  };
+
   const run = async (args: unknown, context: ToolCallContext = {}): Promise<Awaited<Output>> => {
     const parsed = await input.safeParseAsync(args);
     if (!parsed.success) {
       throw new ToolInputError(name, toIssues(parsed.error));
     }
-    try {
-      return await execute(parsed.data, context);
-    } catch (error) {
-      throw error instanceof ToolOnceError ? error : new ToolExecutionError(name, error);
-    }
+    return runParsed(parsed.data, context);
   };
 
   return Object.freeze({
@@ -99,6 +115,7 @@ export function defineTool<Input extends InputSchema, Output>(
     inputJsonSchema: deepFreeze(inputJsonSchema),
     execute,
     run,
+    runParsed,
   });
 }
 

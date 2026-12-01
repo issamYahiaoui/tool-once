@@ -59,3 +59,31 @@ function convert(toolName: string, input: z.ZodType): Record<string, unknown> {
     );
   }
 }
+
+/** JSON Schema dialects a consumer may ask for (Standard JSON Schema targets). */
+export type JsonSchemaTarget = 'draft-2020-12' | 'draft-07' | 'openapi-3.0';
+
+/** Converts an already-validated input schema to another dialect. */
+export function toJsonSchemaFor(input: InputSchema, target: JsonSchemaTarget): JsonObjectSchema {
+  const zodTarget = {
+    'draft-2020-12': 'draft-2020-12',
+    'draft-07': 'draft-7',
+    'openapi-3.0': 'openapi-3.0',
+  } as const;
+  const converted = z.toJSONSchema(input, { io: 'input', target: zodTarget[target] });
+  delete converted.$schema;
+  return converted as JsonObjectSchema;
+}
+
+/** A mutable copy of an arguments schema, typed the way provider SDKs declare it. */
+export interface ProviderJsonSchema {
+  type: 'object';
+  properties?: Record<string, unknown>;
+  required?: string[];
+  [keyword: string]: unknown;
+}
+
+/** A fresh deep copy per export, so an SDK that mutates its tool list cannot affect others. */
+export function providerSchema(schema: JsonObjectSchema): ProviderJsonSchema {
+  return structuredClone(schema) as ProviderJsonSchema;
+}

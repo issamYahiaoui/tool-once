@@ -20,7 +20,8 @@
     "outDir": "dist",
     "rootDir": ".",
     "paths": {
-      "tool-once": ["./src/index.ts"]
+      "tool-once": ["./src/index.ts"],
+      "tool-once/*": ["./src/*.ts"]
     }
   },
   "include": ["src", "test", "examples", "*.config.ts"]
