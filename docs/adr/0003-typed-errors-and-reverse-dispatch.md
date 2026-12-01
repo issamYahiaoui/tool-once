@@ -1,0 +1,36 @@
+# 3. Typed errors and reverse dispatch for LangChain and MCP
+
+Status: accepted (M3)
+
+## Context
+
+The acceptance criteria require invalid arguments to produce the same typed error in every
+format. LangChain's `tool()` and the MCP SDK's `McpServer.registerTool` both validate
+arguments with the Zod schema themselves and report failures in their own way
+(`ToolInputParsingException`; an `isError` result with a free-text message).
+
+## Decision
+
+- Four error classes share `ToolOnceError` and a stable `code`: `invalid_definition`,
+  `invalid_arguments`, `execution_failed` and `unknown_tool` (new in M3, raised by the toolbox).
+  `toErrorPayload` turns any of them into the one JSON body every format sends back.
+- Malformed JSON arguments (OpenAI sends a string) and empty strings are handled in the
+  dispatcher, not per format: `""` means `{}`, anything unparsable is `invalid_arguments` with
+  a single issue of code `invalid_json`.
+- MCP: `serveMcpTools(server, tools)` answers `tools/list` and `tools/call` itself through the
+  dispatcher on an `McpServer` (or the low-level `Server`), instead of `registerTool`. The JSON
+  Schema served is exactly the exported one and failures carry the shared body. Every tool sets
+  `destructiveHint` explicitly, since MCP reads a missing hint as destructive.
+- LangChain: `toLangChainTool` uses the official `tool()` factory with the Zod schema, so agents
+  built on LangChain see a normal structured tool; LangChain parses first and then calls
+  `tool.runParsed`. Dispatching `AIMessage.tool_calls` through `langChainFormat` instead gives
+  `ToolMessage`s with `status: "error"` and the shared body.
+- `inspect(tools, format, call)` returns `{ name, args, tool, destructive }` without running
+  anything, the hook a confirmation layer (`agent-tool-confirm`) needs.
+
+## Consequences
+
+- Running tools through `dispatch` is the only path where every format behaves identically; the
+  README says so, and the test `test/dispatch.test.ts` checks that the thrown errors and the
+  reply bodies are identical across all six formats.
+- A LangChain agent executing exported tools directly still gets LangChain's own parsing error.

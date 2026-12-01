@@ -23,7 +23,7 @@ of their surface this library touches at runtime, the less breaks.
   of them, so error behaviour cannot drift between formats.
 - **One error body.** Failures reply with `{"error":{"code","tool","message","issues"?}}` in every
   format (`is_error` on Anthropic, `isError` on MCP, `error-json` on the AI SDK, a `status:
-  "error"` `ToolMessage` on LangChain). `onError: 'throw'` raises the typed error instead.
+"error"` `ToolMessage` on LangChain). `onError: 'throw'` raises the typed error instead.
 - **The destructive flag travels with the export.** Where the format has a field for it, it is
   used: MCP `annotations.destructiveHint`, AI SDK and LangChain `metadata.destructive`. Every
   export also carries its source tool under the `Symbol.for('tool-once.source')` key, which
