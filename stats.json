@@ -1,0 +1,54 @@
+{
+  "source": {
+    "files": 18,
+    "code": 825
+  },
+  "tests": {
+    "files": 13,
+    "code": 1032,
+    "count": 83,
+    "coverage_lines_pct": 98.26
+  },
+  "example": {
+    "files": 21,
+    "code": 592
+  },
+  "dependencies": {
+    "runtime": 0,
+    "required_peers": [
+      "zod"
+    ],
+    "optional_peers": [
+      "@langchain/core",
+      "@modelcontextprotocol/sdk"
+    ]
+  },
+  "bundle": {
+    "index": {
+      "bytes": 13388,
+      "gzip_bytes": 3990
+    },
+    "anthropic": {
+      "bytes": 7901,
+      "gzip_bytes": 2598
+    },
+    "openai": {
+      "bytes": 9014,
+      "gzip_bytes": 2818
+    },
+    "ai": {
+      "bytes": 9047,
+      "gzip_bytes": 2923
+    },
+    "langchain": {
+      "bytes": 6452,
+      "gzip_bytes": 2197
+    },
+    "mcp": {
+      "bytes": 13361,
+      "gzip_bytes": 4177
+    }
+  },
+  "test_wall_time_s": 5.1,
+  "docker_image_mb": 409.8
+}

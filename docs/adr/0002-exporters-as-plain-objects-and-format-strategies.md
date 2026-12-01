@@ -1,0 +1,46 @@
+# 2. Exporters return plain objects; dispatch uses one strategy per format
+
+Status: accepted (M2)
+
+## Context
+
+The spec asks for exporters to five targets, reverse dispatch from each target's call shape,
+the same typed error everywhere, and no runtime dependency other than Zod. The SDKs change
+monthly (Anthropic SDK 1.x, OpenAI SDK 7.x and AI SDK 7.x at the time of writing), so the less
+of their surface this library touches at runtime, the less breaks.
+
+## Decision
+
+- **Adapter pattern, no SDK import where none is needed.** Anthropic, OpenAI (Chat Completions
+  and Responses) and the Vercel AI SDK only need plain objects. Their exporters return objects
+  typed structurally to match the SDK types; tests assert assignability with `satisfies` against
+  the installed SDKs and drive the real clients with a fake `fetch` or the AI SDK mock model.
+  Only LangChain (`tool()`, `ToolMessage`) and MCP (request schemas) are imported, from their own
+  entry points (`tool-once/langchain`, `tool-once/mcp`), as optional peers.
+- **Strategy pattern for dispatch.** A `ToolCallFormat<Call, Reply>` port has two functions:
+  `parse` a provider call into `{ id, name, args }` and `reply` with an outcome in the provider's
+  shape. One `dispatch()` use case does lookup, JSON decoding, validation and execution for all
+  of them, so error behaviour cannot drift between formats.
+- **One error body.** Failures reply with `{"error":{"code","tool","message","issues"?}}` in every
+  format (`is_error` on Anthropic, `isError` on MCP, `error-json` on the AI SDK, a `status:
+"error"` `ToolMessage` on LangChain). `onError: 'throw'` raises the typed error instead.
+- **The destructive flag travels with the export.** Where the format has a field for it, it is
+  used: MCP `annotations.destructiveHint`, AI SDK and LangChain `metadata.destructive`. Every
+  export also carries its source tool under the `Symbol.for('tool-once.source')` key, which
+  `JSON.stringify` skips (never sent to a provider) and object spread keeps;
+  `isDestructive(exported)` and `inspect(...)` read it before anything runs.
+- **AI SDK validation goes through `run`.** The AI SDK accepts any Standard Schema with a
+  Standard JSON Schema converter. The exporter passes a schema that converts to the tool's JSON
+  Schema (in the dialect the SDK asks for) and lets every value through, and `execute` calls
+  `tool.run`, so invalid input becomes the library's own `ToolInputError` in a `tool-error` part.
+- **OpenAI `strict` is off.** Strict mode requires every property to be required and forbids
+  defaults, which would change the tool's contract; arguments are validated by `run` instead.
+
+## Consequences
+
+- Exporting needs none of the SDKs installed; users install only the ones they use.
+- Each export gets a fresh deep copy of the schema, so an SDK mutating its tool list cannot
+  affect another export.
+- LangChain and MCP servers that validate with the Zod schema themselves report their own error
+  for arguments that fail before the tool runs; dispatching through `tool-once` gives the shared
+  error body (see ADR 3).

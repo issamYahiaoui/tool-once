@@ -1,0 +1,162 @@
+name: CI
+
+on:
+  push:
+    branches: [main, build]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  commitlint:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: >-
+          pnpm exec commitlint
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The example app resolves `tool-once` to dist/, so build before linting it.
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # Runs the whole suite with coverage and fails if the README numbers are out of date.
+      - run: node scripts/stats.ts --check
+      - run: pnpm example
+      - run: pnpm --filter tool-once-example-app build
+      - run: pnpm --filter tool-once-example-app demo
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f examples/app/Dockerfile -t tool-once-example .
+      - name: Smoke-test the container
+        run: |
+          docker run -d --rm --name app -p 3000:3000 tool-once-example
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ -o page.html && break; sleep 1; done
+          grep -q 'Same result in every SDK' page.html
+          docker stop app
+
+  release:
+    needs: [check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.version.outputs.released }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # semantic-release starts at 1.0.0 unless a tag exists; seed v0.0.0 so the first
+      # release is 0.1.0 and versions stay below 1.0.0 (STANDARDS 4.14).
+      - name: Seed v0.0.0 tag on first release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git tag --list 'v*')" ]; then
+            git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -1)"
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" v0.0.0
+          fi
+      - run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - id: version
+        run: |
+          git fetch --tags --force
+          tag="$(git tag --points-at HEAD --list 'v*' | grep -v '^v0.0.0$' | head -1 || true)"
+          if [ -z "$tag" ]; then
+            # semantic-release commits the changelog, so the release tag sits on the new commit.
+            git fetch origin main
+            tag="$(git tag --points-at origin/main --list 'v*' | head -1 || true)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -n "$tag" ]; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
+
+  deploy:
+    needs: [release]
+    if: needs.release.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Regenerate the demo and walkthrough for this release (STANDARDS 4.15).
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: make demo-assets
+      - name: Attach the demo to the release
+        run: gh release upload "$TAG" assets/demo.gif docs/walkthrough.mp4 --clobber
+      - run: node scripts/build-site.ts
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+      - name: Skip notice
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set; the site was built but not deployed."
+      - name: Deploy to Cloudflare
+        id: deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+      - name: Smoke-test the live site
+        if: steps.deploy.outcome == 'success'
+        run: node scripts/smoke-site.ts "${{ steps.deploy.outputs.deployment-url }}" "${{ github.sha }}"
+      - name: Report a failed deploy on the release
+        if: failure() && steps.deploy.outcome != 'skipped'
+        run: |
+          gh release view "$TAG" --json body --jq .body > notes.md
+          printf '\n\n> [!WARNING]\n> Deploy or smoke test failed for this release: %s\n' \
+            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> notes.md
+          gh release edit "$TAG" --notes-file notes.md

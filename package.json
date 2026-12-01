@@ -1,0 +1,109 @@
+{
+  "name": "tool-once",
+  "version": "0.0.0",
+  "description": "Define an agent tool once in TypeScript; use it in every SDK and over MCP.",
+  "license": "MIT",
+  "author": "Issam Yahiaoui",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/issamYahiaoui/tool-once.git"
+  },
+  "keywords": [
+    "agent",
+    "tools",
+    "llm",
+    "mcp",
+    "zod",
+    "function-calling"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./anthropic": {
+      "types": "./dist/anthropic.d.ts",
+      "import": "./dist/anthropic.js"
+    },
+    "./openai": {
+      "types": "./dist/openai.d.ts",
+      "import": "./dist/openai.js"
+    },
+    "./ai": {
+      "types": "./dist/ai.d.ts",
+      "import": "./dist/ai.js"
+    },
+    "./langchain": {
+      "types": "./dist/langchain.d.ts",
+      "import": "./dist/langchain.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "lint": "pnpm build && eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
+    "test": "pnpm build && vitest run",
+    "test:watch": "vitest",
+    "coverage": "pnpm build && vitest run --coverage",
+    "example": "pnpm build && node examples/basic.ts",
+    "commitlint": "commitlint --last",
+    "example:app": "pnpm build && pnpm --filter tool-once-example-app build",
+    "demo": "pnpm build && pnpm --filter tool-once-example-app demo"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=1.0.0",
+    "@modelcontextprotocol/sdk": ">=1.20.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "@langchain/core": "^1.5.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/git": "^11.0.1",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "ai": "^7.0.186",
+    "cloc": "2.12.0-cloc",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "eslint": "10.16.0",
+    "openai": "^7.66.0",
+    "playwright": "1.63.0",
+    "prettier": "3.10.1",
+    "semantic-release": "^26.0.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "wrangler": "^4.170.0",
+    "zod": "4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@langchain/core": {
+      "optional": true
+    },
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    }
+  }
+}

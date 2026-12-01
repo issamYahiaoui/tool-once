@@ -1,0 +1,98 @@
+{
+  "commit": "0e39c9c",
+  "date": "2026-12-01",
+  "node": "v22.23.5",
+  "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64",
+  "method": {
+    "warmup_runs": 5,
+    "measured_runs": 50,
+    "calls_per_run": 1000,
+    "clock": "performance.now"
+  },
+  "rows": [
+    {
+      "group": "baseline",
+      "name": "direct execute (no validation)",
+      "p50_us": 0.18,
+      "p95_us": 0.87
+    },
+    {
+      "group": "baseline",
+      "name": "tool.run (validate + execute)",
+      "p50_us": 0.97,
+      "p95_us": 1.29
+    },
+    {
+      "group": "export",
+      "name": "Anthropic",
+      "p50_us": 3.54,
+      "p95_us": 3.97
+    },
+    {
+      "group": "export",
+      "name": "OpenAI Chat",
+      "p50_us": 3.56,
+      "p95_us": 3.87
+    },
+    {
+      "group": "export",
+      "name": "OpenAI Responses",
+      "p50_us": 3.6,
+      "p95_us": 4.12
+    },
+    {
+      "group": "export",
+      "name": "Vercel AI SDK",
+      "p50_us": 0.24,
+      "p95_us": 0.5
+    },
+    {
+      "group": "export",
+      "name": "LangChain",
+      "p50_us": 0.33,
+      "p95_us": 0.62
+    },
+    {
+      "group": "export",
+      "name": "MCP",
+      "p50_us": 3.58,
+      "p95_us": 5.9
+    },
+    {
+      "group": "dispatch",
+      "name": "Anthropic",
+      "p50_us": 1.57,
+      "p95_us": 1.94
+    },
+    {
+      "group": "dispatch",
+      "name": "OpenAI Chat",
+      "p50_us": 2.73,
+      "p95_us": 3.23
+    },
+    {
+      "group": "dispatch",
+      "name": "OpenAI Responses",
+      "p50_us": 1.9,
+      "p95_us": 2.15
+    },
+    {
+      "group": "dispatch",
+      "name": "Vercel AI SDK",
+      "p50_us": 1.87,
+      "p95_us": 2.2
+    },
+    {
+      "group": "dispatch",
+      "name": "LangChain",
+      "p50_us": 1.66,
+      "p95_us": 1.85
+    },
+    {
+      "group": "dispatch",
+      "name": "MCP",
+      "p50_us": 2.09,
+      "p95_us": 2.33
+    }
+  ]
+}
