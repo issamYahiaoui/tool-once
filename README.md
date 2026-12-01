@@ -5,6 +5,30 @@ Define an agent tool once in TypeScript; use it in every SDK and over MCP.
 > [!NOTE]
 > Under construction. See `SPEC.md` for what is being built and `ROADMAP.md` for progress.
 
+## Quickstart
+
+```ts
+import * as z from 'zod';
+import { defineTool } from 'tool-once';
+
+export const getWeather = defineTool({
+  name: 'get_weather',
+  description: 'Current temperature for a city.',
+  input: z.object({ city: z.string(), unit: z.enum(['celsius', 'fahrenheit']).default('celsius') }),
+  execute: async ({ city, unit }) => ({ city, unit, temperature: 21 }),
+});
+
+getWeather.inputJsonSchema; // JSON Schema of the arguments, ready for any provider
+await getWeather.run({ city: 'Paris' }); // validates, then executes
+```
+
+`run` throws `ToolInputError` (with provider-neutral `issues`) on bad arguments and
+`ToolExecutionError` (with the original `cause`) when `execute` throws. Set
+`destructive: true` on tools whose effects cannot be undone.
+
+Development: `pnpm install`, then `make lint typecheck test`. `pnpm example` runs
+[`examples/basic.ts`](examples/basic.ts) and prints the schema, a valid call and an invalid one.
+
 <!-- SERIES:START -->
 ## Part of a series
 
