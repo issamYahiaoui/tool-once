@@ -41,9 +41,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The example app resolves `tool-once` to dist/, so build before linting it.
+      - run: pnpm build
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm build
       # Runs the whole suite with coverage and fails if the README numbers are out of date.
       - run: node scripts/stats.ts --check
       - run: pnpm example

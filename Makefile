@@ -9,10 +9,10 @@ dev:
 build:
 	pnpm build
 
-lint:
+lint: build
 	pnpm lint
 
-typecheck:
+typecheck: build
 	pnpm typecheck
 
 test:
