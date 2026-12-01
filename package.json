@@ -43,17 +43,29 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
-    "example": "pnpm build && node examples/basic.ts"
+    "example": "pnpm build && node examples/basic.ts",
+    "commitlint": "commitlint --last"
   },
   "peerDependencies": {
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@langchain/core": "^1.5.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/git": "^11.0.1",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "ai": "^7.0.186",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
     "eslint": "10.16.0",
+    "openai": "^7.66.0",
     "prettier": "3.10.1",
+    "semantic-release": "^26.0.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2",
