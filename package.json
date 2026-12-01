@@ -59,7 +59,7 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter tool-once-example-app typecheck",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -69,9 +69,9 @@
     "demo": "pnpm build && pnpm --filter tool-once-example-app demo"
   },
   "peerDependencies": {
-    "zod": "^4.0.0",
     "@langchain/core": ">=1.0.0",
-    "@modelcontextprotocol/sdk": ">=1.20.0"
+    "@modelcontextprotocol/sdk": ">=1.20.0",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
@@ -85,9 +85,11 @@
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "ai": "^7.0.186",
+    "cloc": "2.12.0-cloc",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "eslint": "10.16.0",
     "openai": "^7.66.0",
+    "playwright": "1.63.0",
     "prettier": "3.10.1",
     "semantic-release": "^26.0.1",
     "typescript": "6.0.3",

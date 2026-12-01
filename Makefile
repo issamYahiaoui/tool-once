@@ -1,4 +1,4 @@
-.PHONY: install dev build lint typecheck test coverage example clean app demo docker
+.PHONY: install dev build lint typecheck test coverage example clean app demo docker stats stats-check bench demo-assets
 
 install:
 	pnpm install --frozen-lockfile
@@ -35,3 +35,21 @@ demo:
 
 docker:
 	docker compose up --build
+
+stats:
+	pnpm build
+	node scripts/stats.ts
+
+stats-check:
+	pnpm build
+	node scripts/stats.ts --check
+
+bench:
+	pnpm build
+	node bench/bench.ts
+
+demo-assets:
+	pnpm example:app
+	node demo/record-demo.ts
+	node demo/record-walkthrough.ts
+	node demo/render-social.ts
