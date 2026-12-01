@@ -1,0 +1,61 @@
+import * as z from 'zod';
+import { ToolDefinitionError, type ToolIssue } from './errors.js';
+
+/**
+ * A JSON Schema whose root is an object, the only root type every target
+ * (Anthropic, OpenAI, Vercel AI SDK, LangChain, MCP) accepts for tool arguments.
+ */
+export interface JsonObjectSchema {
+  readonly type: 'object';
+  readonly properties?: Readonly<Record<string, unknown>>;
+  readonly required?: readonly string[];
+  readonly [keyword: string]: unknown;
+}
+
+/** Zod 4 schema whose parsed value is an arguments object. */
+export type InputSchema = z.ZodType<Record<string, unknown>>;
+
+/**
+ * Converts the tool's input schema to JSON Schema (draft 2020-12, input side, so
+ * defaults and transforms describe what the model must send). Throws a
+ * `ToolDefinitionError` when the schema cannot be represented or is not an object.
+ */
+export function toJsonObjectSchema(toolName: string, input: unknown): JsonObjectSchema {
+  if (!isZod4Schema(input)) {
+    throw new ToolDefinitionError(toolName, '`input` must be a Zod 4 schema (import from "zod")');
+  }
+  const converted = convert(toolName, input);
+  if (converted.type !== 'object') {
+    throw new ToolDefinitionError(
+      toolName,
+      '`input` must be an object schema such as z.object({...}); providers only accept object arguments',
+    );
+  }
+  delete converted.$schema;
+  return converted as JsonObjectSchema;
+}
+
+/** Maps a Zod error to provider-neutral issues. */
+export function toIssues(error: z.ZodError): ToolIssue[] {
+  return error.issues.map((issue) => ({
+    path: issue.path.map((key) => (typeof key === 'symbol' ? String(key) : key)),
+    code: issue.code,
+    message: issue.message,
+  }));
+}
+
+function isZod4Schema(value: unknown): value is z.ZodType {
+  return typeof value === 'object' && value !== null && '_zod' in value;
+}
+
+function convert(toolName: string, input: z.ZodType): Record<string, unknown> {
+  try {
+    return z.toJSONSchema(input, { io: 'input', unrepresentable: 'throw' });
+  } catch (cause) {
+    throw new ToolDefinitionError(
+      toolName,
+      '`input` contains a type JSON Schema cannot represent (e.g. z.date(), z.bigint(), z.custom())',
+      { cause },
+    );
+  }
+}
