@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2](https://github.com/issamYahiaoui/tool-once/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **ci:** install ffmpeg for the release demo assets ([0aed473](https://github.com/issamYahiaoui/tool-once/commit/0aed4731aee7b0541eaff0041a2fb2760b99e496))
+
 ## [0.1.1](https://github.com/issamYahiaoui/tool-once/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 ### Bug Fixes
