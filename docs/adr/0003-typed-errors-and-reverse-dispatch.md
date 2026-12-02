@@ -27,6 +27,11 @@ arguments with the Zod schema themselves and report failures in their own way
   `ToolMessage`s with `status: "error"` and the shared body.
 - `inspect(tools, format, call)` returns `{ name, args, tool, destructive }` without running
   anything, the hook a confirmation layer (`agent-tool-confirm`) needs.
+- `dispatch(..., { beforeRun })` runs that check inside dispatch without parsing the call twice.
+  The hook gets the `InspectedCall` after the tool is found and the arguments validate, so it is
+  never asked about a call that would fail anyway; returning `false` replies with a fifth code,
+  `denied` (`ToolDeniedError`). Errors the hook throws are not mapped to `execution_failed`,
+  because the tool never ran; `dispatch` rejects with them.
 
 ## Consequences
 

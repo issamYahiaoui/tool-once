@@ -56,7 +56,15 @@ const results = await dispatchAll([getWeather], anthropicFormat, toolUses); // t
 
 Every export carries the `destructive` flag (`annotations.destructiveHint` on MCP, `metadata` on
 the AI SDK and LangChain, and a non-serialised marker everywhere, read with `isDestructive()`).
-`inspect(tools, format, call)` reads a call without running it, for a confirmation step.
+`inspect(tools, format, call)` reads a call without running it. To confirm inside `dispatch`
+instead, pass a `beforeRun` hook: it receives the same inspected call after the arguments are
+validated, and returning `false` skips the tool and replies with a `denied` error in that format.
+
+```ts
+const reply = await dispatch(tools, anthropicFormat, toolUse, {
+  beforeRun: (call) => !call.destructive || askUser(call.name, call.args),
+});
+```
 
 ## Headline number
 
@@ -72,28 +80,28 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 825 lines of TypeScript in 18 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 83 tests in 1032 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.3 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 5.1 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 858 lines of TypeScript in 18 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 94 tests in 1148 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.4 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 3.0 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 590 lines in 20 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk are optional peers, imported only by their entry points |
-| Bundle size, core | 13.1 kB (3.9 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.5 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.1 kB, mcp 4.1 kB gzip | each entry point with the core it imports |
+| Bundle size, core | 14.3 kB (4.2 kB gzip) | `dist/index.js` and its relative imports, unminified |
+| Bundle size, per target | anthropic 2.6 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.2 kB, mcp 4.4 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
-| Dispatch time per call | p50 1.57–2.73 µs, p95 1.85–3.23 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.97 µs |
-| Export time per tool | p50 0.24–3.60 µs, p95 0.50–5.90 µs across 6 targets | `make bench`, same method |
+| Dispatch time per call | p50 1.28–1.79 µs, p95 1.65–2.41 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.64 µs |
+| Export time per tool | p50 0.18–3.92 µs, p95 0.57–4.33 µs across 6 targets | `make bench`, same method |
 
-Benchmark machine: Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64, Node v22.23.5, commit `0e39c9c`, 2026-12-01. Raw results: [`bench/results.json`](bench/results.json).
+Benchmark machine: Intel(R) Xeon(R) Processor @ 2.30GHz (4 cores), linux x64, Node v22.23.5, commit `c4766dd`, 2026-12-02. Raw results: [`bench/results.json`](bench/results.json).
 
 | Target | Export p50 / p95 (µs) | Dispatch p50 / p95 (µs) |
 |---|---|---|
-| Anthropic | 3.54 / 3.97 | 1.57 / 1.94 |
-| OpenAI Chat | 3.56 / 3.87 | 2.73 / 3.23 |
-| OpenAI Responses | 3.60 / 4.12 | 1.90 / 2.15 |
-| Vercel AI SDK | 0.24 / 0.50 | 1.87 / 2.20 |
-| LangChain | 0.33 / 0.62 | 1.66 / 1.85 |
-| MCP | 3.58 / 5.90 | 2.09 / 2.33 |
+| Anthropic | 2.37 / 2.66 | 1.79 / 2.35 |
+| OpenAI Chat | 3.92 / 4.33 | 1.70 / 2.41 |
+| OpenAI Responses | 2.55 / 3.87 | 1.43 / 1.76 |
+| Vercel AI SDK | 0.18 / 0.57 | 1.42 / 1.81 |
+| LangChain | 0.24 / 0.66 | 1.28 / 1.65 |
+| MCP | 3.18 / 4.33 | 1.64 / 1.94 |
 <!-- STATS:END -->
 
 ## How it works
@@ -124,7 +132,7 @@ flowchart LR
 - **Plain objects and one dispatcher.** Exporters return the provider's own shapes, and every
   format goes through the same `dispatch`, so error behaviour cannot drift between SDKs
   ([ADR 2](docs/adr/0002-exporters-as-plain-objects-and-format-strategies.md)).
-- **One error body.** Invalid arguments, unknown tools and failures reply with the same
+- **One error body.** Invalid arguments, unknown tools, denied calls and failures reply with the same
   `{"error":{"code","tool","message","issues"}}` in every format, or throw the same typed error
   with `onError: 'throw'` ([ADR 3](docs/adr/0003-typed-errors-and-reverse-dispatch.md)).
 - **OpenAI `strict` is off.** Strict mode would force every field to be required and drop
