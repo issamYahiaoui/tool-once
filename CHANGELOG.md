@@ -1,4 +1,20 @@
 # Changelog
 
+## [0.1.0](https://github.com/issamYahiaoui/tool-once/compare/v0.0.0...v0.1.0) (2026-12-02)
+
+### Features
+
+* add defineTool with eager validation, JSON Schema export and typed errors ([a7eed10](https://github.com/issamYahiaoui/tool-once/commit/a7eed105cafbc6e2469c0fc755ef0bd03423f81a))
+* add LangChain and MCP exporters with dispatch through the shared error body ([3c365e3](https://github.com/issamYahiaoui/tool-once/commit/3c365e314bddf633e1f41321ef4340ce4ae76ea1))
+* add toolbox and reverse dispatch with one strategy per call format ([f435f8a](https://github.com/issamYahiaoui/tool-once/commit/f435f8af050d36fcfe198d288f6fd3e07d3ffc5b))
+* **dispatch:** add a beforeRun hook that can deny a call with a denied error ([b823145](https://github.com/issamYahiaoui/tool-once/commit/b8231451f95affd822e3b81962f2270179e9d0c9))
+* **dispatch:** trace each call as an OpenTelemetry execute_tool span ([5e6fe26](https://github.com/issamYahiaoui/tool-once/commit/5e6fe26602391ef3b162fe7890687edee76770e8))
+* **example:** add app using one tool file from Anthropic, OpenAI, AI SDK and MCP ([69885e9](https://github.com/issamYahiaoui/tool-once/commit/69885e93136d68cb89b8293516c1c474091999e3))
+
+### Bug Fixes
+
+* **example:** treat empty provider variables as unset ([50a9f00](https://github.com/issamYahiaoui/tool-once/commit/50a9f00c3baddedf88af971bb3c4c166734b417f))
+* **stats:** count only tracked files so generated next-env.d.ts does not change the numbers ([c4766dd](https://github.com/issamYahiaoui/tool-once/commit/c4766dd9b85faeb80b417dbcce63172d91a32da8))
+
 All notable changes are recorded here by semantic-release from the conventional commits on
 `main`. Nothing has been released yet; the first release is cut when `build` merges into `main`.
