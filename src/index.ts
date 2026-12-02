@@ -12,6 +12,7 @@ export {
 export {
   toErrorPayload,
   ToolDefinitionError,
+  ToolDeniedError,
   ToolExecutionError,
   ToolInputError,
   ToolNotFoundError,

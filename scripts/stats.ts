@@ -5,7 +5,8 @@
 // Timings (test wall time, benchmark) are not deterministic, so --check reads them from the
 // committed stats.json and bench/results.json instead of re-measuring them.
 import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -39,12 +40,23 @@ interface Bench {
   rows: { group: string; name: string; p50_us: number; p95_us: number }[];
 }
 
-function cloc(paths: string[], exclude = ''): { files: number; code: number } {
-  const args = ['exec', 'cloc', '--json', '--quiet', '--include-lang=TypeScript', ...paths];
-  if (exclude) args.push(`--exclude-dir=${exclude}`);
-  const out = JSON.parse(execFileSync('pnpm', args, { cwd: ROOT }).toString()) as {
-    SUM?: { nFiles: number; code: number };
-  };
+/**
+ * Counts tracked TypeScript files only, so generated files (`next-env.d.ts`, build output) never
+ * make the numbers depend on what happened to be built before the count ran.
+ */
+function cloc(paths: string[], exclude: string[] = []): { files: number; code: number } {
+  const files = execFileSync('git', ['ls-files', '--', ...paths], { cwd: ROOT })
+    .toString()
+    .split('\n')
+    .filter((file) => /\.tsx?$/.test(file))
+    .filter((file) => !exclude.some((dir) => file.split('/').includes(dir)));
+  if (files.length === 0) return { files: 0, code: 0 };
+  const listFile = join(mkdtempSync(join(tmpdir(), 'stats-')), 'files.txt');
+  writeFileSync(listFile, files.join('\n') + '\n');
+  const args = ['exec', 'cloc', '--json', '--quiet', '--include-lang=TypeScript'];
+  const out = JSON.parse(
+    execFileSync('pnpm', [...args, `--list-file=${listFile}`], { cwd: ROOT }).toString(),
+  ) as { SUM?: { nFiles: number; code: number } };
   return { files: out.SUM?.nFiles ?? 0, code: out.SUM?.code ?? 0 };
 }
 
@@ -118,7 +130,7 @@ function measureDeterministic(tests: { count: number; coverage: number }): Deter
   return {
     source: cloc(['src']),
     tests: { ...testsLoc, count: tests.count, coverage_lines_pct: tests.coverage },
-    example: cloc(['examples'], 'test,node_modules,.next'),
+    example: cloc(['examples'], ['test']),
     dependencies: dependencies(),
     bundle: Object.fromEntries(
       ENTRIES.map((entry) => [entry, bundleSize(entry)]),
@@ -140,11 +152,11 @@ function render(stats: Stats, bench: Bench): string {
   const table = [
     '| Metric | Value | How it was measured |',
     '|---|---|---|',
-    `| Library source | ${String(stats.source.code)} lines of TypeScript in ${String(stats.source.files)} files | \`cloc src\` (code lines, no blanks or comments) |`,
+    `| Library source | ${String(stats.source.code)} lines of TypeScript in ${String(stats.source.files)} files | \`cloc\` on tracked files in \`src/\` (code lines, no blanks or comments) |`,
     `| Tests | ${String(stats.tests.count)} tests in ${String(stats.tests.code)} lines | Vitest, \`test/\` and \`examples/app/test/\` |`,
     `| Line coverage | ${stats.tests.coverage_lines_pct.toFixed(1)} % of \`src/\` | \`vitest run --coverage\` (v8) |`,
     `| Test suite wall time | ${stats.test_wall_time_s.toFixed(1)} s | \`make stats\`, including type tests and the example's end-to-end test |`,
-    `| Example app | ${String(stats.example.code)} lines in ${String(stats.example.files)} files | \`cloc examples\` without tests |`,
+    `| Example app | ${String(stats.example.code)} lines in ${String(stats.example.files)} files | \`cloc\` on tracked files in \`examples/\`, without tests |`,
     `| Runtime dependencies | ${String(deps.runtime)} direct; ${String(deps.required_peers.length)} required peer (${deps.required_peers.join(', ')}) | \`package.json\`; ${deps.optional_peers.join(', ')} are optional peers, imported only by their entry points |`,
     `| Bundle size, core | ${kb(bundle.index.bytes)} (${kb(bundle.index.gzip_bytes)} gzip) | \`dist/index.js\` and its relative imports, unminified |`,
     `| Bundle size, per target | ${ENTRIES.filter((e) => e !== 'index')

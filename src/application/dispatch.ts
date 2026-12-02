@@ -1,6 +1,12 @@
 import type { AnyTool, ToolCallContext } from '../core/define-tool.js';
-import { ToolExecutionError, ToolInputError, ToolOnceError } from '../core/errors.js';
-import { toToolbox, type ToolSource } from './toolbox.js';
+import {
+  ToolDeniedError,
+  ToolExecutionError,
+  ToolInputError,
+  ToolOnceError,
+} from '../core/errors.js';
+import { toIssues, type InputSchema } from '../core/schema.js';
+import { toToolbox, type Toolbox, type ToolSource } from './toolbox.js';
 
 /** A tool call after a format has read it: who is called, with what, and the call id. */
 export interface ParsedCall {
@@ -34,6 +40,13 @@ export interface DispatchOptions {
    * can correct itself. `throw`: failures are thrown as the typed error instead.
    */
   readonly onError?: 'reply' | 'throw';
+  /**
+   * Runs after the arguments are validated and before the tool executes, for a confirmation
+   * step. Returning `false` (or a promise of `false`) denies the call: the tool does not run and
+   * the reply carries a `denied` error. Unknown tools and invalid arguments fail before the hook
+   * is called. Errors thrown by the hook are not caught; `dispatch` rejects with them.
+   */
+  readonly beforeRun?: (call: InspectedCall) => boolean | undefined | Promise<boolean | undefined>;
 }
 
 /** A call as the confirmation layer sees it, before anything runs. */
@@ -79,16 +92,18 @@ export function inspect<Call>(
   format: ToolCallFormat<Call, unknown>,
   call: Call,
 ): InspectedCall {
-  const toolbox = toToolbox(tools);
-  const parsed = format.parse(call);
-  const tool = toolbox.has(parsed.name) ? toolbox.get(parsed.name) : undefined;
-  const decoded = decodeArgs(parsed);
+  return inspectParsed(toToolbox(tools), format.parse(call));
+}
+
+function inspectParsed(toolbox: Toolbox, call: ParsedCall): InspectedCall {
+  const tool = toolbox.has(call.name) ? toolbox.get(call.name) : undefined;
+  const decoded = decodeArgs(call);
   return {
-    id: parsed.id,
-    name: parsed.name,
+    id: call.id,
+    name: call.name,
     tool,
     destructive: tool?.destructive ?? false,
-    args: decoded.ok ? decoded.value : parsed.args,
+    args: decoded.ok ? decoded.value : call.args,
   };
 }
 
@@ -97,25 +112,49 @@ async function execute(
   call: ParsedCall,
   options: DispatchOptions,
 ): Promise<CallOutcome> {
+  const toolbox = toToolbox(tools);
+  const fail = (error: unknown): CallOutcome => ({
+    ok: false,
+    error: error instanceof ToolOnceError ? error : new ToolExecutionError(call.name, error),
+  });
+  let args: unknown;
   try {
-    const tool = toToolbox(tools).get(call.name);
-    const decoded = decodeArgs(call);
-    if (!decoded.ok) {
-      throw new ToolInputError(call.name, [
-        { path: [], code: 'invalid_json', message: decoded.message },
-      ]);
-    }
-    const context: ToolCallContext = {
-      ...(call.id === undefined ? {} : { toolCallId: call.id }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
-    };
-    return { ok: true, value: await tool.run(decoded.value, context) };
+    args = await validate(toolbox, call);
   } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof ToolOnceError ? error : new ToolExecutionError(call.name, error),
-    };
+    return fail(error);
   }
+  if (options.beforeRun && (await options.beforeRun(inspectParsed(toolbox, call))) === false) {
+    return fail(new ToolDeniedError(call.name));
+  }
+  const context: ToolCallContext = {
+    ...(call.id === undefined ? {} : { toolCallId: call.id }),
+    ...(options.signal === undefined ? {} : { signal: options.signal }),
+  };
+  try {
+    return { ok: true, value: await toolbox.get(call.name).runParsed(args, context) };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/**
+ * Finds the tool and parses the arguments with its schema.
+ * @throws ToolNotFoundError or ToolInputError.
+ */
+async function validate(toolbox: Toolbox, call: ParsedCall): Promise<unknown> {
+  const tool = toolbox.get(call.name);
+  const decoded = decodeArgs(call);
+  if (!decoded.ok) {
+    throw new ToolInputError(call.name, [
+      { path: [], code: 'invalid_json', message: decoded.message },
+    ]);
+  }
+  // `AnyTool` types `input` as `any` (see its definition); every tool's input is an InputSchema.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  const schema: InputSchema = tool.input;
+  const parsed = await schema.safeParseAsync(decoded.value);
+  if (!parsed.success) throw new ToolInputError(call.name, toIssues(parsed.error));
+  return parsed.data;
 }
 
 type Decoded = { ok: true; value: unknown } | { ok: false; message: string };

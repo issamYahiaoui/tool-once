@@ -1,6 +1,6 @@
 /** Stable machine-readable codes carried by every error this library throws. */
 export type ToolErrorCode =
-  'invalid_definition' | 'invalid_arguments' | 'execution_failed' | 'unknown_tool';
+  'invalid_definition' | 'invalid_arguments' | 'execution_failed' | 'unknown_tool' | 'denied';
 
 /** One validation problem, independent of the schema library and of any provider format. */
 export interface ToolIssue {
@@ -69,6 +69,16 @@ export class ToolNotFoundError extends ToolOnceError {
     readonly available: readonly string[],
   ) {
     super(`Unknown tool "${toolName}". Available: ${available.join(', ') || '(none)'}`);
+  }
+}
+
+/** A `beforeRun` hook refused the call, so the tool did not run. */
+export class ToolDeniedError extends ToolOnceError {
+  readonly code = 'denied';
+  override readonly name = 'ToolDeniedError';
+
+  constructor(readonly toolName: string) {
+    super(`Tool "${toolName}" was not run: the call was denied before execution.`);
   }
 }
 
