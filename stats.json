@@ -1,13 +1,13 @@
 {
   "source": {
     "files": 18,
-    "code": 825
+    "code": 858
   },
   "tests": {
     "files": 13,
-    "code": 1032,
-    "count": 83,
-    "coverage_lines_pct": 98.26
+    "code": 1148,
+    "count": 94,
+    "coverage_lines_pct": 98.39
   },
   "example": {
     "files": 20,
@@ -25,30 +25,30 @@
   },
   "bundle": {
     "index": {
-      "bytes": 13388,
-      "gzip_bytes": 3990
+      "bytes": 14692,
+      "gzip_bytes": 4324
     },
     "anthropic": {
-      "bytes": 7901,
-      "gzip_bytes": 2598
+      "bytes": 8246,
+      "gzip_bytes": 2675
     },
     "openai": {
-      "bytes": 9014,
-      "gzip_bytes": 2818
+      "bytes": 9359,
+      "gzip_bytes": 2896
     },
     "ai": {
-      "bytes": 9047,
-      "gzip_bytes": 2923
+      "bytes": 9392,
+      "gzip_bytes": 2999
     },
     "langchain": {
-      "bytes": 6452,
-      "gzip_bytes": 2197
+      "bytes": 6797,
+      "gzip_bytes": 2274
     },
     "mcp": {
-      "bytes": 13361,
-      "gzip_bytes": 4177
+      "bytes": 14648,
+      "gzip_bytes": 4506
     }
   },
-  "test_wall_time_s": 5.1,
+  "test_wall_time_s": 3,
   "docker_image_mb": 409.8
 }
