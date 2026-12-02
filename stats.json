@@ -10,8 +10,8 @@
     "coverage_lines_pct": 98.26
   },
   "example": {
-    "files": 21,
-    "code": 592
+    "files": 20,
+    "code": 590
   },
   "dependencies": {
     "runtime": 0,
