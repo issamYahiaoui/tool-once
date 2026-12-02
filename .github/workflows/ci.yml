@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, build]
   pull_request:
+  # Redeploys the latest release when its deploy failed after the tag was cut.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -69,7 +71,7 @@ jobs:
 
   release:
     needs: [check]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -107,6 +109,10 @@ jobs:
           # semantic-release commits the changelog and tags that commit in this checkout, so the
           # release tag is on local HEAD. No fetch: the checkout keeps no credentials.
           tag="$(git tag --points-at HEAD --list 'v*' | grep -v '^v0.0.0$' | head -1 || true)"
+          if [ -z "$tag" ] && [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            tag="$(git describe --tags --abbrev=0 --match 'v*' || true)"
+            [ "$tag" = v0.0.0 ] && tag=""
+          fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if [ -n "$tag" ]; then echo "released=true" >> "$GITHUB_OUTPUT"; else echo "released=false" >> "$GITHUB_OUTPUT"; fi
 
