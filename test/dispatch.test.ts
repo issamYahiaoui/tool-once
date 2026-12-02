@@ -6,9 +6,11 @@ import {
   dispatch,
   inspect,
   ToolDefinitionError,
+  ToolDeniedError,
   ToolExecutionError,
   ToolInputError,
   ToolNotFoundError,
+  type InspectedCall,
   type ToolCallFormat,
   type ToolOnceError,
 } from '../src/index.js';
@@ -199,5 +201,126 @@ describe('inspect', () => {
     const inspected = inspect(tools, mcpFormat, { name: 'nope', arguments: {} });
     expect(inspected.tool).toBeUndefined();
     expect(inspected.destructive).toBe(false);
+  });
+});
+
+describe('beforeRun', () => {
+  const deletePath = { path: '/etc/hosts' };
+
+  it.each(entries)('%s: a denied call replies with denied and never runs', async (_name, c) => {
+    let ran = false;
+    const guarded = defineTool({
+      name: 'delete_file',
+      description: 'Delete a file permanently.',
+      input: z.object({ path: z.string() }),
+      destructive: true,
+      execute: () => {
+        ran = true;
+        return 'deleted';
+      },
+    });
+    const seen: InspectedCall[] = [];
+    const reply = await dispatch([guarded], c.format, c.call('delete_file', deletePath) as never, {
+      beforeRun: (call) => {
+        seen.push(call);
+        return !call.destructive;
+      },
+    });
+    expect(ran).toBe(false);
+    expect(seen).toEqual([
+      {
+        id: c.format === mcpFormat ? undefined : 'id1',
+        name: 'delete_file',
+        tool: guarded,
+        destructive: true,
+        args: deletePath,
+      },
+    ]);
+    expect(JSON.parse(c.errorText(reply as never))).toEqual({
+      error: {
+        code: 'denied',
+        tool: 'delete_file',
+        message: 'Tool "delete_file" was not run: the call was denied before execution.',
+      },
+    });
+  });
+
+  it('replies with byte-identical denied bodies in every format', async () => {
+    const texts = await Promise.all(
+      entries.map(async ([, c]) =>
+        c.errorText(
+          (await dispatch(tools, c.format, c.call('delete_file', deletePath) as never, {
+            beforeRun: () => Promise.resolve(false),
+          })) as never,
+        ),
+      ),
+    );
+    expect(new Set(texts).size).toBe(1);
+  });
+
+  it('runs the tool when the hook returns true, undefined or a resolved true', async () => {
+    for (const answer of [true, undefined, Promise.resolve(true)]) {
+      const reply = await dispatch(
+        tools,
+        mcpFormat,
+        { name: 'delete_file', arguments: deletePath },
+        { beforeRun: () => answer },
+      );
+      expect(reply.isError).toBeUndefined();
+      expect(reply.content).toEqual([{ type: 'text', text: 'deleted /etc/hosts' }]);
+    }
+  });
+
+  it('throws ToolDeniedError with onError: throw', async () => {
+    const error = await captureRejection(
+      dispatch(
+        tools,
+        anthropicFormat,
+        { type: 'tool_use', id: 't1', name: 'delete_file', input: deletePath },
+        { beforeRun: () => false, onError: 'throw' },
+      ),
+    );
+    expect(error).toBeInstanceOf(ToolDeniedError);
+    expect((error as ToolOnceError).code).toBe('denied');
+  });
+
+  it('is not asked about unknown tools or invalid arguments', async () => {
+    let asked = 0;
+    const beforeRun = () => {
+      asked += 1;
+      return false;
+    };
+    const unknown = await dispatch(
+      tools,
+      mcpFormat,
+      { name: 'nope', arguments: {} },
+      { beforeRun },
+    );
+    const invalid = await dispatch(
+      tools,
+      mcpFormat,
+      { name: 'get_weather', arguments: { city: '' } },
+      { beforeRun },
+    );
+    expect(asked).toBe(0);
+    expect(JSON.stringify(unknown.content)).toContain('unknown_tool');
+    expect(JSON.stringify(invalid.content)).toContain('invalid_arguments');
+  });
+
+  it('rejects with the error the hook throws', async () => {
+    const boom = new Error('confirmation service down');
+    const error = await captureRejection(
+      dispatch(
+        tools,
+        mcpFormat,
+        { name: 'delete_file', arguments: deletePath },
+        {
+          beforeRun: () => {
+            throw boom;
+          },
+        },
+      ),
+    );
+    expect(error).toBe(boom);
   });
 });
