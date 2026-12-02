@@ -6,7 +6,9 @@ import {
   ToolOnceError,
 } from '../core/errors.js';
 import { toIssues, type InputSchema } from '../core/schema.js';
+import { otelTracer } from '../adapters/otel.js';
 import { toToolbox, type Toolbox, type ToolSource } from './toolbox.js';
+import type { CallTracer } from './tracing.js';
 
 /** A tool call after a format has read it: who is called, with what, and the call id. */
 export interface ParsedCall {
@@ -47,6 +49,11 @@ export interface DispatchOptions {
    * is called. Errors thrown by the hook are not caught; `dispatch` rejects with them.
    */
   readonly beforeRun?: (call: InspectedCall) => boolean | undefined | Promise<boolean | undefined>;
+  /**
+   * Records each call. Defaults to an OpenTelemetry tracer that starts one `execute_tool {tool}`
+   * span per call when `@opentelemetry/api` is installed and a tracer provider is registered.
+   */
+  readonly tracer?: CallTracer;
 }
 
 /** A call as the confirmation layer sees it, before anything runs. */
@@ -70,7 +77,13 @@ export async function dispatch<Call, Reply>(
   options: DispatchOptions = {},
 ): Promise<Reply> {
   const parsed = format.parse(call);
-  const outcome = await execute(tools, parsed, options);
+  const toolbox = toToolbox(tools);
+  const tool = toolbox.has(parsed.name) ? toolbox.get(parsed.name) : undefined;
+  const tracer = options.tracer ?? otelTracer;
+  const outcome = await tracer.trace(
+    { id: parsed.id, name: parsed.name, tool, format: format.name },
+    () => execute(toolbox, parsed, options),
+  );
   if (!outcome.ok && options.onError === 'throw') throw outcome.error;
   return format.reply(parsed, outcome);
 }
@@ -108,11 +121,10 @@ function inspectParsed(toolbox: Toolbox, call: ParsedCall): InspectedCall {
 }
 
 async function execute(
-  tools: ToolSource,
+  toolbox: Toolbox,
   call: ParsedCall,
   options: DispatchOptions,
 ): Promise<CallOutcome> {
-  const toolbox = toToolbox(tools);
   const fail = (error: unknown): CallOutcome => ({
     ok: false,
     error: error instanceof ToolOnceError ? error : new ToolExecutionError(call.name, error),
