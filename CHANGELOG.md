@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1](https://github.com/issamYahiaoui/tool-once/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **ci:** let a manual run redeploy the latest release ([e5d2520](https://github.com/issamYahiaoui/tool-once/commit/e5d252022f8ad56d1e014b357f13a858bd39b20d))
+
 ## [0.1.0](https://github.com/issamYahiaoui/tool-once/compare/v0.0.0...v0.1.0) (2026-12-02)
 
 ### Features
