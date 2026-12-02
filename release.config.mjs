@@ -1,4 +1,4 @@
-// semantic-release: runs on main after CI passes (see .github/workflows/release.yml).
+// semantic-release: runs on main after CI passes (the release job in .github/workflows/ci.yml).
 // Versions stay below 1.0.0 until the public API is stable, so breaking changes bump the minor.
 // npm publishing is configured but disabled until the repository is public.
 export default {
