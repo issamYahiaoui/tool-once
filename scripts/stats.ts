@@ -157,7 +157,7 @@ function render(stats: Stats, bench: Bench): string {
     `| Line coverage | ${stats.tests.coverage_lines_pct.toFixed(1)} % of \`src/\` | \`vitest run --coverage\` (v8) |`,
     `| Test suite wall time | ${stats.test_wall_time_s.toFixed(1)} s | \`make stats\`, including type tests and the example's end-to-end test |`,
     `| Example app | ${String(stats.example.code)} lines in ${String(stats.example.files)} files | \`cloc\` on tracked files in \`examples/\`, without tests |`,
-    `| Runtime dependencies | ${String(deps.runtime)} direct; ${String(deps.required_peers.length)} required peer (${deps.required_peers.join(', ')}) | \`package.json\`; ${deps.optional_peers.join(', ')} are optional peers, imported only by their entry points |`,
+    `| Runtime dependencies | ${String(deps.runtime)} direct; ${String(deps.required_peers.length)} required peer (${deps.required_peers.join(', ')}) | \`package.json\`; ${deps.optional_peers.join(', ')} are optional peers, loaded only by the entry point or feature that uses them |`,
     `| Bundle size, core | ${kb(bundle.index.bytes)} (${kb(bundle.index.gzip_bytes)} gzip) | \`dist/index.js\` and its relative imports, unminified |`,
     `| Bundle size, per target | ${ENTRIES.filter((e) => e !== 'index')
       .map((e) => `${e} ${kb(bundle[e].gzip_bytes)}`)
