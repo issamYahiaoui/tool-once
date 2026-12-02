@@ -66,6 +66,13 @@ const reply = await dispatch(tools, anthropicFormat, toolUse, {
 });
 ```
 
+Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
+conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
+The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
+failure, `error.type` set to the error code; arguments and results are never recorded. Without
+the package nothing is loaded and nothing is recorded; pass `tracer: noopTracer` to opt out per
+call.
+
 ## Headline number
 
 Dispatching a call costs about 2 µs per call on top of the tool itself, in every format
@@ -140,6 +147,9 @@ flowchart LR
 - **Releases and numbers are generated.** semantic-release cuts versions below 1.0.0 from
   conventional commits; the README numbers come from scripts
   ([ADR 4](docs/adr/0004-generated-numbers-and-releases.md)).
+- **Tracing through an optional peer.** `@opentelemetry/api` is imported lazily on the first
+  dispatch, so the one-runtime-dependency rule holds; the pinned convention version is recorded in
+  [ADR 5](docs/adr/0005-opentelemetry-execute-tool-spans.md).
 
 ## Comparison
 
