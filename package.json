@@ -71,6 +71,7 @@
   "peerDependencies": {
     "@langchain/core": ">=1.0.0",
     "@modelcontextprotocol/sdk": ">=1.20.0",
+    "@opentelemetry/api": "^1.9.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -80,6 +81,8 @@
     "@eslint/js": "^10.0.1",
     "@langchain/core": "^1.5.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
     "@types/node": "^22.20.7",
@@ -91,7 +94,7 @@
     "openai": "^7.66.0",
     "playwright": "1.63.0",
     "prettier": "3.10.1",
-    "semantic-release": "^26.0.1",
+    "semantic-release": "^25.0.9",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2",
@@ -103,6 +106,9 @@
       "optional": true
     },
     "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
       "optional": true
     }
   }

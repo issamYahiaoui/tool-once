@@ -35,3 +35,10 @@ export {
   type ParsedCall,
   type ToolCallFormat,
 } from './application/dispatch.js';
+export {
+  noopTracer,
+  type CallTracer,
+  type TracedCall,
+  type TracedOutcome,
+} from './application/tracing.js';
+export { createOtelTracer, TRACER_NAME } from './adapters/otel.js';

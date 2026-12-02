@@ -50,6 +50,8 @@ jobs:
       - run: pnpm example
       - run: pnpm --filter tool-once-example-app build
       - run: pnpm --filter tool-once-example-app demo
+      # Catches a semantic-release that cannot start on this Node version before it reaches main.
+      - run: pnpm exec semantic-release --dry-run
 
   docker:
     runs-on: ubuntu-latest

@@ -66,6 +66,13 @@ const reply = await dispatch(tools, anthropicFormat, toolUse, {
 });
 ```
 
+Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
+conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
+The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
+failure, `error.type` set to the error code; arguments and results are never recorded. Without
+the package nothing is loaded and nothing is recorded; pass `tracer: noopTracer` to opt out per
+call.
+
 ## Headline number
 
 Dispatching a call costs about 2 µs per call on top of the tool itself, in every format
@@ -80,28 +87,28 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 858 lines of TypeScript in 18 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 94 tests in 1148 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.4 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 3.0 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 948 lines of TypeScript in 20 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 106 tests in 1289 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 3.1 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 590 lines in 20 files | `cloc` on tracked files in `examples/`, without tests |
-| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk are optional peers, imported only by their entry points |
-| Bundle size, core | 14.3 kB (4.2 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.6 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.2 kB, mcp 4.4 kB gzip | each entry point with the core it imports |
+| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
+| Bundle size, core | 17.7 kB (5.3 kB gzip) | `dist/index.js` and its relative imports, unminified |
+| Bundle size, per target | anthropic 2.6 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.2 kB, mcp 5.5 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
-| Dispatch time per call | p50 1.28–1.79 µs, p95 1.65–2.41 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.64 µs |
-| Export time per tool | p50 0.18–3.92 µs, p95 0.57–4.33 µs across 6 targets | `make bench`, same method |
+| Dispatch time per call | p50 1.40–2.00 µs, p95 1.71–3.64 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.53 µs |
+| Export time per tool | p50 0.15–2.42 µs, p95 0.31–3.46 µs across 6 targets | `make bench`, same method |
 
-Benchmark machine: Intel(R) Xeon(R) Processor @ 2.30GHz (4 cores), linux x64, Node v22.23.5, commit `c4766dd`, 2026-12-02. Raw results: [`bench/results.json`](bench/results.json).
+Benchmark machine: Intel(R) Xeon(R) Processor @ 2.30GHz (4 cores), linux x64, Node v22.23.5, commit `add7721`, 2026-12-02. Raw results: [`bench/results.json`](bench/results.json).
 
 | Target | Export p50 / p95 (µs) | Dispatch p50 / p95 (µs) |
 |---|---|---|
-| Anthropic | 2.37 / 2.66 | 1.79 / 2.35 |
-| OpenAI Chat | 3.92 / 4.33 | 1.70 / 2.41 |
-| OpenAI Responses | 2.55 / 3.87 | 1.43 / 1.76 |
-| Vercel AI SDK | 0.18 / 0.57 | 1.42 / 1.81 |
-| LangChain | 0.24 / 0.66 | 1.28 / 1.65 |
-| MCP | 3.18 / 4.33 | 1.64 / 1.94 |
+| Anthropic | 2.30 / 2.54 | 1.40 / 2.38 |
+| OpenAI Chat | 2.34 / 2.48 | 1.56 / 1.71 |
+| OpenAI Responses | 2.42 / 3.46 | 1.60 / 3.59 |
+| Vercel AI SDK | 0.15 / 0.31 | 1.82 / 3.64 |
+| LangChain | 0.24 / 0.58 | 1.62 / 2.28 |
+| MCP | 2.39 / 3.26 | 2.00 / 2.24 |
 <!-- STATS:END -->
 
 ## How it works
@@ -140,6 +147,9 @@ flowchart LR
 - **Releases and numbers are generated.** semantic-release cuts versions below 1.0.0 from
   conventional commits; the README numbers come from scripts
   ([ADR 4](docs/adr/0004-generated-numbers-and-releases.md)).
+- **Tracing through an optional peer.** `@opentelemetry/api` is imported lazily on the first
+  dispatch, so the one-runtime-dependency rule holds; the pinned convention version is recorded in
+  [ADR 5](docs/adr/0005-opentelemetry-execute-tool-spans.md).
 
 ## Comparison
 
