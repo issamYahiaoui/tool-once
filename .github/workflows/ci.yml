@@ -139,6 +139,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Regenerate the demo and walkthrough for this release (STANDARDS 4.15).
       - run: pnpm exec playwright install --with-deps chromium
+      # The demo scripts encode the GIF and the walkthrough MP4 with ffmpeg.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: make demo-assets
       - name: Attach the demo to the release
         run: gh release upload "$TAG" assets/demo.gif docs/walkthrough.mp4 --clobber
