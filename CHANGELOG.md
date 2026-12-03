@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/issamYahiaoui/tool-once/compare/v0.3.0...v0.4.0) (2026-12-03)
+
+### Features
+
+* **example:** icon theme switch and JSON blocks in the example app ([10919aa](https://github.com/issamYahiaoui/tool-once/commit/10919aa36b35bd0bedf65cae018fabda3144a0bd))
+* **playground:** show exports and replies as folding JSON blocks ([fd844e7](https://github.com/issamYahiaoui/tool-once/commit/fd844e7b8cb804d870a81324640cda898de5f7f1))
+* **site:** icon theme switch, shared code and table blocks, measured spacing ([667c967](https://github.com/issamYahiaoui/tool-once/commit/667c967911c5cf716498945fb0ffe04769d8a806))
+
+### Bug Fixes
+
+* **example:** leave function values out of the JSON tree, as JSON does ([1457f75](https://github.com/issamYahiaoui/tool-once/commit/1457f7543a0522cdeed9a76aa2d5f25d0aaf9d7d))
+* **site:** align the dropdown arrow and give chips a control border ([0672258](https://github.com/issamYahiaoui/tool-once/commit/06722588355de18e9791c1aaa5e5c5075baa1e06))
+
 ## [0.3.0](https://github.com/issamYahiaoui/tool-once/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 ### Features
