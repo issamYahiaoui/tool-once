@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type * as React from 'react';
+import { THEME_SCRIPT, ThemeButton } from '@/components/theme-button.tsx';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,8 +11,33 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="antialiased">{children}</body>
+    // The theme script sets data-theme before hydration, so React must not compare it.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <header className="top">
+          <div className="wrap">
+            <a className="brand" href="/">
+              Once
+            </a>
+            <nav aria-label="Site">
+              <a href="https://github.com/issamYahiaoui/tool-once" data-keep>
+                GitHub
+              </a>
+              <a href="https://agent-stack.mr-issam-yahiaoui.workers.dev" data-keep>
+                All projects
+              </a>
+            </nav>
+            <ThemeButton />
+          </div>
+        </header>
+        {children}
+      </body>
     </html>
   );
 }

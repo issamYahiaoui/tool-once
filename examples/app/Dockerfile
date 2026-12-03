@@ -8,6 +8,9 @@ COPY examples/app/package.json examples/app/
 RUN pnpm install --frozen-lockfile
 COPY src src
 COPY examples/app examples/app
+# The page imports the shared stylesheet and fonts from the static site.
+COPY site/ink.css site/ink.css
+COPY site/fonts site/fonts
 RUN pnpm build && pnpm --filter tool-once-example-app build
 
 FROM node:22-slim
