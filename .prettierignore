@@ -7,6 +7,7 @@ README.md
 stats.json
 bench/results.json
 CHANGELOG.md
-# Shared design system stylesheet and fonts, kept byte-for-byte as published.
+# Shared design system stylesheet, script and fonts, kept byte-for-byte as published.
 site/ink.css
+site/ink.js
 site/fonts/
