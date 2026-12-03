@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Once playground</title>
+    <meta
+      name="description"
+      content="Edit a tool-once definition and see it exported to five SDKs, then dispatch a call in each format. Runs in your browser."
+    />
+    <link rel="icon" href="../logo-light.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>🧰 Once playground</h1>
+        <p class="muted">
+          Define a tool once, see what every SDK receives, then dispatch the same call in each
+          format. This page runs tool-once {{VERSION}} in your browser: nothing you type is sent
+          anywhere or stored, and no model is called.
+        </p>
+      </div>
+      <nav>
+        <a href="../">Home</a>
+        <a href="https://github.com/issamYahiaoui/tool-once">GitHub</a>
+        <button id="theme" type="button" aria-pressed="false">Dark theme</button>
+      </nav>
+    </header>
+    <main>
+      <section aria-labelledby="input-heading">
+        <h2 id="input-heading">Input</h2>
+        <div id="presets" class="presets" role="group" aria-label="Examples"></div>
+        <div class="editors">
+          <label
+            >Tool definition (<code>z</code> and <code>defineTool</code> are in scope)
+            <textarea id="definition" spellcheck="false" autocapitalize="off" rows="18"></textarea>
+          </label>
+          <div>
+            <label
+              >Arguments the model sends (JSON)
+              <textarea id="args" spellcheck="false" autocapitalize="off" rows="6"></textarea>
+            </label>
+            <label class="check">
+              <input id="deny-destructive" type="checkbox" />
+              Deny destructive calls with a <code>beforeRun</code> hook
+            </label>
+            <p id="problem" class="problem" role="alert" hidden></p>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="calls-heading">
+        <h2 id="calls-heading">Dispatched calls</h2>
+        <p class="muted">
+          The same arguments as each provider sends them, run through <code>dispatch()</code>.
+          Invalid arguments get the same typed error in every format.
+        </p>
+        <div id="calls" class="grid"></div>
+      </section>
+      <section aria-labelledby="exports-heading">
+        <h2 id="exports-heading">Exported definitions</h2>
+        <div id="exports" class="grid"></div>
+      </section>
+    </main>
+    <footer class="muted">Version {{VERSION}} · {{COMMIT}} · MIT</footer>
+  </body>
+</html>

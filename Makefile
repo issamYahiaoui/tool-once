@@ -1,4 +1,4 @@
-.PHONY: install dev build lint typecheck test coverage example clean app demo docker stats stats-check bench demo-assets site
+.PHONY: install dev build lint typecheck test coverage example clean app demo docker stats stats-check bench demo-assets site playground
 
 install:
 	pnpm install --frozen-lockfile
@@ -56,3 +56,7 @@ demo-assets:
 
 site:
 	node scripts/build-site.ts
+
+# Builds the site and drives the browser playground in Chromium.
+playground:
+	pnpm test:playground
