@@ -92,7 +92,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # semantic-release starts at 1.0.0 unless a tag exists; seed v0.0.0 so the first
-      # release is 0.1.0 and versions stay below 1.0.0 (STANDARDS 4.14).
+      # release is 0.1.0 and versions stay below 1.0.0.
       - name: Seed v0.0.0 tag on first release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,7 +137,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Regenerate the demo and walkthrough for this release (STANDARDS 4.15).
+      # Regenerate the demo and walkthrough for this release.
       - run: pnpm exec playwright install --with-deps chromium
       # The demo scripts encode the GIF and the walkthrough MP4 with ffmpeg.
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg

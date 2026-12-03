@@ -1,4 +1,4 @@
-// Static site for tool-once on Cloudflare Workers static assets (STANDARDS 4.12).
+// Static site for tool-once on Cloudflare Workers static assets.
 // Built by `node scripts/build-site.ts` into site/dist; deployed only by CI after a release.
 {
   "$schema": "node_modules/wrangler/config-schema.json",

@@ -183,9 +183,9 @@ If you only ever target one SDK, its own helper is the better choice.
 walkthrough video; `docker compose up` serves the example page on port 3000.
 See [`examples/app`](examples/app) for the example and [`CHANGELOG.md`](CHANGELOG.md) for releases.
 
-## Roadmap
+## Contributing
 
-v1 milestones are in [`ROADMAP.md`](ROADMAP.md); what comes next, ranked, is in [`BACKLOG.md`](BACKLOG.md).
+Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/tool-once/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

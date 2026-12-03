@@ -1,4 +1,4 @@
-// Generates the README "By the numbers" table (STANDARDS 4.13).
+// Generates the README "By the numbers" table.
 //   node scripts/stats.ts          measure everything, write stats.json, rewrite the README table
 //   node scripts/stats.ts --check  re-measure the deterministic numbers and fail if stats.json or
 //                                  the README table is out of date (used in CI)
