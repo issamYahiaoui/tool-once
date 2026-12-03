@@ -1,0 +1,134 @@
+// Drives the playground in Chromium: the default example, an edited input, an edited definition,
+// a definition error, and a phone-sized viewport.
+//   node site/playground/e2e.ts         serves site/dist locally (run `make site` first)
+//   node site/playground/e2e.ts <url>   tests a deployed site, e.g. after a release
+import assert from 'node:assert/strict';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { extname, join, normalize } from 'node:path';
+import { after, before, test } from 'node:test';
+import { chromium, type Browser, type Page } from 'playwright';
+
+const DIST = new URL('../dist', import.meta.url).pathname;
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+
+let server: Server | undefined;
+let browser: Browser;
+let base = process.argv[2] ?? '';
+
+/** Minimal static server for site/dist, with the trailing-slash handling Workers assets uses. */
+function serve(): Promise<string> {
+  server = createServer((request, response) => {
+    const path = normalize(decodeURIComponent(new URL(request.url ?? '/', 'http://x').pathname));
+    let file = join(DIST, path);
+    if (!file.startsWith(DIST)) return response.writeHead(403).end();
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file)) return response.writeHead(404).end();
+    response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    createReadStream(file).pipe(response);
+  });
+  return new Promise((resolve) => {
+    server?.listen(0, '127.0.0.1', () => {
+      const address = server?.address();
+      resolve(`http://127.0.0.1:${String(typeof address === 'object' ? address?.port : 0)}`);
+    });
+  });
+}
+
+async function open(viewport = { width: 1280, height: 900 }): Promise<Page> {
+  const page = await browser.newPage({ viewport });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(new URL('/playground/', base).toString());
+  await page.getByRole('status').filter({ hasText: 'formats' }).waitFor();
+  assert.deepEqual(errors, []);
+  return page;
+}
+
+async function statusText(page: Page, expected: string): Promise<void> {
+  await page.getByRole('status').filter({ hasText: expected }).waitFor({ timeout: 5000 });
+}
+
+before(async () => {
+  if (!base) {
+    if (!existsSync(join(DIST, 'playground/index.html'))) {
+      throw new Error('site/dist/playground is missing; run `make site` first');
+    }
+    base = await serve();
+  }
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser.close();
+  server?.close();
+});
+
+void test('the default example shows a result in every format', async () => {
+  const page = await open();
+  await statusText(page, 'All 6 formats: ok.');
+  assert.equal(await page.locator('#calls .card').count(), 6);
+  assert.equal(await page.locator('#exports .card').count(), 6);
+  const anthropic = page.locator('#calls [data-target="anthropic"]');
+  assert.match(await anthropic.innerText(), /tool_result[\s\S]*Tokyo/);
+  const mcp = page.locator('#exports [data-target="mcp"]');
+  assert.match(await mcp.innerText(), /"destructiveHint": false/);
+  await page.close();
+});
+
+void test('edited arguments get the same typed error in every format', async () => {
+  const page = await open();
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  await page.getByLabel('Arguments the model sends (JSON)').fill('{ "city": "" }');
+  await statusText(page, 'All 6 formats: invalid_arguments.');
+  const badges = await page.locator('#calls .badge').allInnerTexts();
+  assert.deepEqual(badges, Array(6).fill('invalid_arguments'));
+  // Nothing typed leaves the page.
+  assert.deepEqual(requests, []);
+  await page.close();
+});
+
+void test('an edited definition changes the exports and the results', async () => {
+  const page = await open();
+  const editor = page.getByLabel(/Tool definition/);
+  const source = await editor.inputValue();
+  await editor.fill(source.replace("'get_weather'", "'get_forecast'").replace('? 21', '? 30'));
+  await page.locator('#calls [data-target="mcp"]').filter({ hasText: '30' }).waitFor();
+  assert.match(await page.locator('#exports').innerText(), /get_forecast/);
+  await statusText(page, 'All 6 formats: ok.');
+
+  await editor.fill("defineTool({ name: 'bad name', description: 'x', input: z.object({}) })");
+  const alert = page.getByRole('alert');
+  await alert.filter({ hasText: 'Definition error' }).waitFor();
+  assert.match(await alert.innerText(), /name must match/);
+  await page.close();
+});
+
+void test('the destructive preset is denied by the beforeRun hook', async () => {
+  const page = await open();
+  await page.getByRole('button', { name: 'Destructive tool' }).click();
+  await statusText(page, 'All 6 formats: denied.');
+  await page.getByLabel(/Deny destructive calls/).uncheck();
+  await statusText(page, 'All 6 formats: ok.');
+  await page.close();
+});
+
+void test('it fits a phone screen and works by keyboard', async () => {
+  const page = await open({ width: 390, height: 844 });
+  await statusText(page, 'All 6 formats: ok.');
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  assert.equal(overflow, 0);
+  await page.getByRole('button', { name: 'Invalid arguments' }).focus();
+  await page.keyboard.press('Enter');
+  await statusText(page, 'All 6 formats: invalid_arguments.');
+  await page.close();
+});

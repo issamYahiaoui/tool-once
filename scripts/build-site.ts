@@ -1,8 +1,9 @@
 // Builds the static site deployed to Cloudflare: docs summary, the demo, the walkthrough
-// video and the latest numbers. Output: site/dist. Run with `make site`.
+// video, the latest numbers and the browser playground. Output: site/dist. Run with `make site`.
 import { execSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { build } from 'esbuild';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const OUT = join(ROOT, 'site/dist');
@@ -59,6 +60,7 @@ const html = `<!doctype html>
 <body><main>
 <h1>🧰 Once</h1>
 <p class="muted">Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, Vercel AI SDK and LangChain SDKs and over MCP.</p>
+<p><a href="playground/"><strong>Try it in your browser</strong></a>: edit a tool definition, see every export, dispatch a call in each format.</p>
 <p><img src="demo.gif" alt="The example page sends one prompt through four SDKs and shows the same get_weather result in each."></p>
 <h2>Walkthrough</h2>
 <video src="walkthrough.mp4" controls preload="metadata" poster="demo.png" width="960"></video>
@@ -112,4 +114,28 @@ for (const [from, to] of [
 ]) {
   copyFileSync(join(ROOT, from ?? ''), join(OUT, to ?? ''));
 }
+await buildPlayground();
 console.log(`site/dist built for ${commit.slice(0, 7)}`);
+
+/** Bundles the library and the playground UI for the browser into site/dist/playground. */
+async function buildPlayground(): Promise<void> {
+  const source = join(ROOT, 'site/playground');
+  const out = join(OUT, 'playground');
+  mkdirSync(out, { recursive: true });
+  await build({
+    entryPoints: [join(source, 'main.ts')],
+    outfile: join(out, 'app.js'),
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'external',
+    logLevel: 'warning',
+  });
+  const page = readFileSync(join(source, 'index.html'), 'utf8')
+    .replaceAll('{{VERSION}}', escape(pkg.version))
+    .replaceAll('{{COMMIT}}', escape(commit.slice(0, 7)));
+  writeFileSync(join(out, 'index.html'), page);
+  copyFileSync(join(source, 'style.css'), join(out, 'style.css'));
+}

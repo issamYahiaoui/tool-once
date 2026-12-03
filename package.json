@@ -59,14 +59,16 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "pnpm build && eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
+    "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && tsc -p site/playground/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
     "test": "pnpm build && vitest run",
     "test:watch": "vitest",
     "coverage": "pnpm build && vitest run --coverage",
     "example": "pnpm build && node examples/basic.ts",
     "commitlint": "commitlint --last",
     "example:app": "pnpm build && pnpm --filter tool-once-example-app build",
-    "demo": "pnpm build && pnpm --filter tool-once-example-app demo"
+    "demo": "pnpm build && pnpm --filter tool-once-example-app demo",
+    "site": "node scripts/build-site.ts",
+    "test:playground": "node scripts/build-site.ts && node site/playground/e2e.ts"
   },
   "peerDependencies": {
     "@langchain/core": ">=1.0.0",
@@ -90,6 +92,7 @@
     "ai": "^7.0.186",
     "cloc": "2.12.0-cloc",
     "conventional-changelog-conventionalcommits": "^9.3.1",
+    "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "openai": "^7.66.0",
     "playwright": "1.63.0",
