@@ -1,18 +1,7 @@
-/* Playground layout. Colours, type and controls come from the shared ink.css tokens. */
-main.wrap {
-  padding-block: var(--space-40) 0;
-}
-.intro {
-  display: grid;
-  gap: var(--space-16);
-}
-.intro h1 {
+/* Playground layout. Colours, type, controls and blocks come from the shared ink.css; the page
+   rhythm (sections, groups) from site.css. Gaps use the 4 to 88 px scale only. */
+main > .group h1 {
   font-size: clamp(34px, 4.4vw, 52px);
-}
-section {
-  margin-top: var(--space-60);
-  display: grid;
-  gap: var(--space-16);
 }
 .textarea {
   min-height: 420px;
@@ -39,33 +28,32 @@ section {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: var(--space-16);
+  gap: var(--space-24);
+  align-items: start;
 }
-.card {
+.target {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-12);
   align-content: start;
   min-width: 0;
-  padding: var(--space-16);
-  border-radius: var(--radius-tile);
 }
-.card h3 {
+.target-head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-12);
+  gap: var(--space-8) var(--space-12);
   align-items: center;
   justify-content: space-between;
+  min-height: 44px;
+}
+.target-head h3 {
   font-size: 18px;
 }
-.card .label {
-  color: var(--ink-meta);
-  font-size: 13px;
-}
-.card .out {
+.grid .block pre,
+.grid .tree {
   max-height: 320px;
-  padding: var(--space-12);
-  overflow-y: auto;
-  border-radius: var(--radius-input);
+}
+/* Plain text in a block (a timeout, or a page without ink.js) wraps instead of scrolling. */
+.grid .block pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
