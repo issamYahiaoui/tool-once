@@ -35,8 +35,8 @@ function Branch({
   const list = Array.isArray(value);
   const entries: [string | number, unknown][] = list
     ? value.map((item: unknown, index) => [index, item])
-    : // Like JSON.stringify, an object key holding undefined is left out.
-      Object.entries(value).filter(([, item]) => item !== undefined);
+    : // Like JSON.stringify, an object key holding undefined or a function is left out.
+      Object.entries(value).filter(([, item]) => item !== undefined && typeof item !== 'function');
   if (entries.length === 0) {
     return (
       <div>
