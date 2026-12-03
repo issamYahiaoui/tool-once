@@ -1,0 +1,62 @@
+/* Rules for this site only. Colours, type and spacing come from the shared ink.css tokens.
+   Loaded by every page, the playground included. */
+.top nav a,
+.theme {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .top .wrap {
+    gap: 0;
+  }
+  .top nav a,
+  .theme {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+/* Code is shown as typed: no ligatures turning => or === into other glyphs. */
+code,
+pre,
+textarea {
+  font-variant-ligatures: none;
+}
+main.wrap {
+  padding-block: var(--space-60) 0;
+}
+.hero {
+  display: grid;
+  gap: var(--space-24);
+}
+.hero .lead {
+  max-width: 62ch;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+section {
+  margin-top: var(--space-88);
+  display: grid;
+  gap: var(--space-24);
+}
+.media {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
+  background: var(--fill);
+}
+.demo {
+  margin-top: var(--space-40);
+}
+.out code {
+  font-size: inherit;
+}
+.missing {
+  min-height: 50vh;
+  display: grid;
+  align-content: center;
+  gap: var(--space-24);
+}
