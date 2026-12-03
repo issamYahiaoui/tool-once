@@ -40,13 +40,11 @@ pre {
   .top .wrap {
     gap: 0;
   }
-  .top nav a,
-  .theme {
-    padding-inline: 10px;
+  .top nav a {
+    padding-inline: 12px;
     font-size: 14px;
   }
 }
-.top nav a,
-.theme {
+.top nav a {
   white-space: nowrap;
 }

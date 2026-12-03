@@ -77,12 +77,15 @@ after(async () => {
 void test('the default example shows a result in every format', async () => {
   const page = await open();
   await statusText(page, 'All 6 formats: ok.');
-  assert.equal(await page.locator('#calls .card').count(), 6);
-  assert.equal(await page.locator('#exports .card').count(), 6);
+  assert.equal(await page.locator('#calls [data-target]').count(), 6);
+  assert.equal(await page.locator('#exports [data-target]').count(), 6);
   const anthropic = page.locator('#calls [data-target="anthropic"]');
   assert.match(await anthropic.innerText(), /tool_result[\s\S]*Tokyo/);
+  // Results are folding JSON trees from the shared blocks, each with a Copy button.
+  assert.equal(await page.locator('#exports .block .tree').count(), 6);
+  assert.equal(await page.locator('#calls .block .copy').count(), 12);
   const mcp = page.locator('#exports [data-target="mcp"]');
-  assert.match(await mcp.innerText(), /"destructiveHint": false/);
+  assert.match(await mcp.innerText(), /destructiveHint: false/);
   await page.close();
 });
 
@@ -143,11 +146,15 @@ void test('it is dark by default and remembers the light theme', async () => {
   await page.goto(new URL('/playground/', base).toString());
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'dark');
   assert.equal(await theme(), 'dark');
-  await page.getByRole('button', { name: 'Light theme' }).click();
+  // The switch is an icon with a label, never the words.
+  const button = page.getByRole('button', { name: 'Light theme' });
+  assert.equal((await button.innerText()).trim(), '');
+  assert.equal(await button.getAttribute('aria-pressed'), 'false');
+  await button.click();
   assert.equal(await theme(), 'light');
   await page.goto(new URL('/', base).toString());
   assert.equal(await theme(), 'light');
-  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await page.getByRole('button', { name: 'Light theme', pressed: true }).click();
   assert.equal(await theme(), 'dark');
   await context.close();
 });
@@ -174,4 +181,53 @@ void test('every page uses only black, white and grey', async () => {
     assert.equal(overflow, 0, `${path} scrolls sideways at 375px`);
   }
   await page.close();
+});
+
+void test('every page keeps one left and right edge and one section rhythm', async () => {
+  for (const width of [375, 768, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const path of ['/', '/playground/', '/missing-page']) {
+      await page.goto(new URL(path, base).toString());
+      await page.locator('.top .theme').waitFor();
+      const misses = await page.evaluate(() => {
+        const box = (node: Element) => node.getBoundingClientRect();
+        const main = document.querySelector('main.wrap');
+        if (!main) return ['main.wrap is missing'];
+        const style = getComputedStyle(main);
+        const left = box(main).left + parseFloat(style.paddingLeft);
+        const right = box(main).right - parseFloat(style.paddingRight);
+        const found: string[] = [];
+        const near = (a: number, b: number) => Math.abs(a - b) <= 0.5;
+        const brand = document.querySelector('.brand');
+        if (brand && !near(box(brand).left, left)) found.push('brand is off the left edge');
+        // The 20px icon, not its 44px hit area, sits on the right edge.
+        const theme = document.querySelector('.top .theme');
+        if (theme && !near(box(theme).right - (box(theme).width - 20) / 2, right)) {
+          found.push('theme icon is off the right edge');
+        }
+        for (const section of main.querySelectorAll(':scope > section')) {
+          const previous = section.previousElementSibling;
+          if (previous && Math.round(box(section).top - box(previous).bottom) !== 88) {
+            found.push(`section ${section.id || section.className} is not 88px below`);
+          }
+          const group = section.querySelector(':scope > .group');
+          const [heading, intro] = group ? [...group.children] : [];
+          if (heading && intro && Math.round(box(intro).top - box(heading).bottom) !== 12) {
+            found.push('heading is not 12px above its intro');
+          }
+          const content = group?.nextElementSibling;
+          if (group && content && Math.round(box(content).top - box(group).bottom) !== 24) {
+            found.push('content is not 24px below its intro');
+          }
+        }
+        for (const caption of main.querySelectorAll('.block > figcaption')) {
+          const inset = parseFloat(getComputedStyle(caption).paddingLeft);
+          if (inset !== 16) found.push(`block caption starts ${String(inset)}px in`);
+        }
+        return found;
+      });
+      assert.deepEqual(misses, [], `${path} at ${String(width)}px`);
+    }
+    await page.close();
+  }
 });

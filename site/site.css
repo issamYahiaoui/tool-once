@@ -1,16 +1,14 @@
 /* Rules for this site only. Colours, type and spacing come from the shared ink.css tokens.
-   Loaded by every page, the playground included. */
-.top nav a,
-.theme {
+   Loaded by every page, the playground included. Gaps use the 4 to 88 px scale only. */
+.top nav a {
   white-space: nowrap;
 }
 @media (max-width: 420px) {
   .top .wrap {
     gap: 0;
   }
-  .top nav a,
-  .theme {
-    padding-inline: 10px;
+  .top nav a {
+    padding-inline: 12px;
     font-size: 14px;
   }
 }
@@ -21,14 +19,17 @@ textarea {
   font-variant-ligatures: none;
 }
 main.wrap {
-  padding-block: var(--space-60) 0;
+  padding-top: var(--space-60);
+}
+
+/* A heading with its intro: 12px apart, and 24px above the content that follows. */
+.group {
+  display: grid;
+  gap: var(--space-12);
 }
 .hero {
   display: grid;
   gap: var(--space-24);
-}
-.hero .lead {
-  max-width: 62ch;
 }
 .actions {
   display: flex;
@@ -51,8 +52,8 @@ section {
 .demo {
   margin-top: var(--space-40);
 }
-.out code {
-  font-size: inherit;
+.data td {
+  font-variant-numeric: tabular-nums;
 }
 .missing {
   min-height: 50vh;
