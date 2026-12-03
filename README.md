@@ -94,8 +94,8 @@ CI fails when they are out of date.
 | Library source | 948 lines of TypeScript in 20 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
 | Tests | 116 tests in 1390 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 5.2 s | `make stats`, including type tests and the example's end-to-end test |
-| Example app | 590 lines in 20 files | `cloc` on tracked files in `examples/`, without tests |
+| Test suite wall time | 3.6 s | `make stats`, including type tests and the example's end-to-end test |
+| Example app | 597 lines in 20 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 17.7 kB (5.3 kB gzip) | `dist/index.js` and its relative imports, unminified |
 | Bundle size, per target | anthropic 2.6 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.2 kB, mcp 5.5 kB gzip | each entry point with the core it imports |

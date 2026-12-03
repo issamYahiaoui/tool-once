@@ -11,7 +11,7 @@
   },
   "example": {
     "files": 20,
-    "code": 590
+    "code": 597
   },
   "dependencies": {
     "runtime": 0,
@@ -50,6 +50,6 @@
       "gzip_bytes": 5590
     }
   },
-  "test_wall_time_s": 5.2,
+  "test_wall_time_s": 3.6,
   "docker_image_mb": 409.8
 }
