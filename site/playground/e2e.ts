@@ -182,3 +182,52 @@ void test('every page uses only black, white and grey', async () => {
   }
   await page.close();
 });
+
+void test('every page keeps one left and right edge and one section rhythm', async () => {
+  for (const width of [375, 768, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    for (const path of ['/', '/playground/', '/missing-page']) {
+      await page.goto(new URL(path, base).toString());
+      await page.locator('.top .theme').waitFor();
+      const misses = await page.evaluate(() => {
+        const box = (node: Element) => node.getBoundingClientRect();
+        const main = document.querySelector('main.wrap');
+        if (!main) return ['main.wrap is missing'];
+        const style = getComputedStyle(main);
+        const left = box(main).left + parseFloat(style.paddingLeft);
+        const right = box(main).right - parseFloat(style.paddingRight);
+        const found: string[] = [];
+        const near = (a: number, b: number) => Math.abs(a - b) <= 0.5;
+        const brand = document.querySelector('.brand');
+        if (brand && !near(box(brand).left, left)) found.push('brand is off the left edge');
+        // The 20px icon, not its 44px hit area, sits on the right edge.
+        const theme = document.querySelector('.top .theme');
+        if (theme && !near(box(theme).right - (box(theme).width - 20) / 2, right)) {
+          found.push('theme icon is off the right edge');
+        }
+        for (const section of main.querySelectorAll(':scope > section')) {
+          const previous = section.previousElementSibling;
+          if (previous && Math.round(box(section).top - box(previous).bottom) !== 88) {
+            found.push(`section ${section.id || section.className} is not 88px below`);
+          }
+          const group = section.querySelector(':scope > .group');
+          const [heading, intro] = group ? [...group.children] : [];
+          if (heading && intro && Math.round(box(intro).top - box(heading).bottom) !== 12) {
+            found.push('heading is not 12px above its intro');
+          }
+          const content = group?.nextElementSibling;
+          if (group && content && Math.round(box(content).top - box(group).bottom) !== 24) {
+            found.push('content is not 24px below its intro');
+          }
+        }
+        for (const caption of main.querySelectorAll('.block > figcaption')) {
+          const inset = parseFloat(getComputedStyle(caption).paddingLeft);
+          if (inset !== 16) found.push(`block caption starts ${String(inset)}px in`);
+        }
+        return found;
+      });
+      assert.deepEqual(misses, [], `${path} at ${String(width)}px`);
+    }
+    await page.close();
+  }
+});
