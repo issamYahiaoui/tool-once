@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1](https://github.com/issamYahiaoui/tool-once/compare/v0.4.0...v0.4.1) (2026-12-03)
+
+### Bug Fixes
+
+* **ci:** create the GitHub release when a release run stopped after its tag ([672459d](https://github.com/issamYahiaoui/tool-once/commit/672459dbf20fc579a024160b7ab2892a530c4a73))
+
 ## [0.4.0](https://github.com/issamYahiaoui/tool-once/compare/v0.3.0...v0.4.0) (2026-12-03)
 
 ### Features
