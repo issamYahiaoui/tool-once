@@ -1,6 +1,7 @@
 'use client';
-// Dark by default; this button switches to light by setting data-theme="light" on <html> and
-// remembers the choice in this browser. THEME_SCRIPT applies it before the first paint.
+// Dark by default; this icon button switches to light by setting data-theme="light" on <html> and
+// remembers the choice in this browser. THEME_SCRIPT applies it before the first paint. The sun
+// and moon icons come from the shared stylesheet; the button carries no text.
 import { useEffect, useState } from 'react';
 
 const KEY = 'theme';
@@ -14,8 +15,7 @@ export function ThemeButton() {
   }, []);
   const toggle = () => {
     const next = !light;
-    if (next) document.documentElement.dataset.theme = 'light';
-    else delete document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = next ? 'light' : 'dark';
     try {
       localStorage.setItem(KEY, next ? 'light' : 'dark');
     } catch {
@@ -24,8 +24,13 @@ export function ThemeButton() {
     setLight(next);
   };
   return (
-    <button type="button" className="theme" aria-pressed={light} onClick={toggle}>
-      {light ? 'Dark theme' : 'Light theme'}
-    </button>
+    <button
+      type="button"
+      className="theme"
+      aria-label="Light theme"
+      title="Light theme"
+      aria-pressed={light}
+      onClick={toggle}
+    />
   );
 }
