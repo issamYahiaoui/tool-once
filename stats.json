@@ -4,9 +4,9 @@
     "code": 948
   },
   "tests": {
-    "files": 14,
-    "code": 1289,
-    "count": 106,
+    "files": 15,
+    "code": 1390,
+    "count": 116,
     "coverage_lines_pct": 98.61
   },
   "example": {
@@ -50,6 +50,6 @@
       "gzip_bytes": 5590
     }
   },
-  "test_wall_time_s": 3.1,
+  "test_wall_time_s": 5.2,
   "docker_image_mb": 409.8
 }

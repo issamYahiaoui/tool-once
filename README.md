@@ -7,6 +7,10 @@
 
 Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, Vercel AI SDK and LangChain SDKs and over MCP.
 
+**[Try it in your browser](https://tool-once.mr-issam-yahiaoui.workers.dev/playground/)**: edit a
+tool definition, see what each SDK receives, and dispatch a call in every format. No install, no
+key; nothing you type leaves the page.
+
 [![CI](https://github.com/issamYahiaoui/tool-once/actions/workflows/ci.yml/badge.svg)](https://github.com/issamYahiaoui/tool-once/actions/workflows/ci.yml)
 ![Node 22+](https://img.shields.io/badge/node-%E2%89%A522-339933)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -88,9 +92,9 @@ CI fails when they are out of date.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Library source | 948 lines of TypeScript in 20 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 106 tests in 1289 lines | Vitest, `test/` and `examples/app/test/` |
+| Tests | 116 tests in 1390 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 3.1 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 5.2 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 590 lines in 20 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 17.7 kB (5.3 kB gzip) | `dist/index.js` and its relative imports, unminified |
@@ -150,6 +154,9 @@ flowchart LR
 - **Tracing through an optional peer.** `@opentelemetry/api` is imported lazily on the first
   dispatch, so the one-runtime-dependency rule holds; the pinned convention version is recorded in
   [ADR 5](docs/adr/0005-opentelemetry-execute-tool-spans.md).
+- **The playground runs the library, not a copy.** The browser page bundles `src/` with esbuild
+  and calls the real exporters and `dispatch`; no model is called and nothing typed leaves the
+  tab ([ADR 6](docs/adr/0006-browser-playground.md)).
 
 ## Comparison
 
@@ -180,7 +187,9 @@ If you only ever target one SDK, its own helper is the better choice.
 
 `make lint typecheck test` runs everything CI runs, with no API keys. `make stats` and
 `make bench` regenerate the numbers; `make demo-assets` re-records the demo GIF and the
-walkthrough video; `docker compose up` serves the example page on port 3000.
+walkthrough video; `make playground` builds the site and drives the browser playground
+([`site/playground`](site/playground)) in Chromium; `docker compose up` serves the example page
+on port 3000.
 See [`examples/app`](examples/app) for the example and [`CHANGELOG.md`](CHANGELOG.md) for releases.
 
 ## Contributing
