@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/issamYahiaoui/tool-once/compare/v0.2.0...v0.3.0) (2026-12-03)
+
+### Features
+
+* **example:** restyle the example app in black and white ([e654647](https://github.com/issamYahiaoui/tool-once/commit/e654647bff10bcceca1db5025f2d427c022ba9fa))
+* **site:** restyle the home and 404 pages in black and white ([cb02002](https://github.com/issamYahiaoui/tool-once/commit/cb020023f2216963bf2bb41fe67dc763f6898e24))
+* **site:** restyle the playground in black and white ([9354354](https://github.com/issamYahiaoui/tool-once/commit/93543541410df93ec6b190e6c3a8ae92741e9232))
+
 ## [0.2.0](https://github.com/issamYahiaoui/tool-once/compare/v0.1.2...v0.2.0) (2026-12-03)
 
 ### Features
