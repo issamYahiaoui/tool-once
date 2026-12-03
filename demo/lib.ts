@@ -1,6 +1,6 @@
 // Shared helpers for the demo and walkthrough recordings.
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
@@ -62,7 +62,7 @@ export async function caption(page: Page, text: string): Promise<void> {
       bar.id = 'demo-caption';
       bar.setAttribute(
         'style',
-        'position:fixed;left:0;right:0;bottom:0;padding:18px 32px;background:rgba(13,17,23,.92);color:#fff;font:500 24px/1.35 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;z-index:99999;text-align:center',
+        'position:fixed;left:0;right:0;bottom:0;padding:18px 32px;background:rgba(10,10,10,.94);color:#f5f5f5;border-top:1px solid #2e2e2e;font:500 24px/1.35 "DM Sans",system-ui,sans-serif;z-index:99999;text-align:center',
       );
       document.body.appendChild(bar);
     }
@@ -74,4 +74,13 @@ export const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve
 
 export function ffmpeg(args: string[]): void {
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+}
+
+/** The site stylesheet with its fonts inlined, for slides rendered with page.setContent. */
+export function inkStyles(): string {
+  return readFileSync(join(ROOT, 'site/ink.css'), 'utf8').replaceAll(
+    /url\("fonts\/([\w-]+\.woff2)"\)/g,
+    (_, file: string) =>
+      `url("data:font/woff2;base64,${readFileSync(join(ROOT, 'site/fonts', file)).toString('base64')}")`,
+  );
 }

@@ -9,22 +9,20 @@ import { anthropicFormat } from 'tool-once/anthropic';
 import { mcpFormat } from 'tool-once/mcp';
 import { openAIChatFormat } from 'tool-once/openai';
 import { getWeather, tools } from '../examples/app/tools.ts';
-import { caption, ffmpeg, pause, recorder, ROOT, startApp } from './lib.ts';
+import { caption, ffmpeg, inkStyles, pause, recorder, ROOT, startApp } from './lib.ts';
 import type { Page } from 'playwright';
 
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-const STYLE = `
-  body{margin:0;height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding:32px 72px 110px;box-sizing:border-box;background:#0d1117;color:#e6edf3;
-    font:400 22px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif}
-  h1{font-size:44px;margin:0 0 12px} h2{font-size:30px;margin:0 0 20px;color:#3fcf9f}
-  pre{margin:0;padding:24px 28px;background:#161b22;border:1px solid #30363d;border-radius:10px;
-    font:400 18px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap}
+const STYLE = `${inkStyles()}
+  body{height:100vh;display:flex;flex-direction:column;justify-content:center;gap:20px;
+    padding:32px 72px 110px;font-size:22px}
+  h1{font-size:64px} h2{font-size:34px}
+  pre{padding:24px 28px;background:var(--fill);border:1px solid var(--line);border-radius:var(--radius-tile);
+    font-size:18px;line-height:1.55;white-space:pre-wrap;font-variant-ligatures:none}
   pre.small{font-size:14px;line-height:1.35;padding:16px 24px}
-  .muted{color:#9198a1} table{border-collapse:collapse;font-size:22px}
-  td{padding:8px 24px 8px 0;border-bottom:1px solid #30363d}`;
+  table{font-size:22px;width:auto} td{padding:8px 32px 8px 0}`;
 
 async function slide(page: Page, html: string, text: string, ms: number): Promise<void> {
   await page.setContent(
@@ -104,7 +102,7 @@ const { page, finish } = await recorder();
 try {
   await slide(
     page,
-    `<h1>🧰 Once</h1><p class="muted" style="font-size:30px">Define an agent tool once in TypeScript;<br>use it in every SDK and over MCP.</p>`,
+    `<h1>Once</h1><p class="muted" style="font-size:30px">Define an agent tool once in TypeScript;<br>use it in every SDK and over MCP.</p>`,
     'tool-once: one tool definition for Anthropic, OpenAI, the Vercel AI SDK, LangChain and MCP',
     6000,
   );
@@ -175,7 +173,7 @@ try {
   );
   await slide(
     page,
-    `<h1>🧰 Once</h1><p class="muted" style="font-size:28px">github.com/issamYahiaoui/tool-once</p>`,
+    `<h1>Once</h1><p class="muted" style="font-size:28px">github.com/issamYahiaoui/tool-once</p>`,
     'Define it once. Use it everywhere.',
     4000,
   );

@@ -43,15 +43,19 @@ function block(label: string, value: unknown): HTMLElement {
   caption.className = 'label';
   caption.textContent = label;
   const pre = document.createElement('pre');
+  pre.className = 'out';
   pre.tabIndex = 0;
   pre.textContent = pretty(value);
   wrapper.append(caption, pre);
   return wrapper;
 }
 
+const STATE_SHAPE = { ok: 'ok', error: 'fail', timeout: 'warn' } as const;
+
+/** The result as a shape plus a word: filled circle ok, diamond error, half circle timeout. */
 function badge(result: RunResult): HTMLElement {
   const span = document.createElement('span');
-  span.className = `badge ${result.status}`;
+  span.className = `state ${STATE_SHAPE[result.status]}`;
   span.dataset.status = result.status;
   span.textContent =
     result.status === 'ok' ? 'ok' : result.status === 'error' ? result.code : 'timed out';
@@ -142,6 +146,7 @@ presetBar.replaceChildren(
   ...PRESETS.map((preset) => {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'chip';
     button.textContent = preset.label;
     button.dataset.preset = preset.id;
     button.addEventListener('click', () => {
@@ -150,20 +155,6 @@ presetBar.replaceChildren(
     return button;
   }),
 );
-
-const themeToggle = element('theme') as HTMLButtonElement;
-themeToggle.setAttribute(
-  'aria-pressed',
-  String(matchMedia('(prefers-color-scheme: dark)').matches),
-);
-themeToggle.addEventListener('click', () => {
-  const root = document.documentElement;
-  const dark =
-    root.dataset.theme === 'dark' ||
-    (root.dataset.theme === undefined && matchMedia('(prefers-color-scheme: dark)').matches);
-  root.dataset.theme = dark ? 'light' : 'dark';
-  themeToggle.setAttribute('aria-pressed', String(!dark));
-});
 
 definition.addEventListener('input', schedule);
 args.addEventListener('input', schedule);

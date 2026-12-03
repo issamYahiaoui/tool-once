@@ -1,4 +1,4 @@
-// shadcn/ui Card (new-york style), copied in as shadcn/ui intends.
+// shadcn/ui Card (new-york style), copied in as shadcn/ui intends: hairline border, no shadow.
 import type * as React from 'react';
 import { cn } from '@/lib/utils.ts';
 
@@ -7,7 +7,7 @@ export function Card({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="card"
       className={cn(
-        'flex flex-col gap-4 rounded-xl border border-border bg-card py-5 text-card-foreground shadow-sm',
+        'flex flex-col gap-4 rounded-2xl border border-border bg-card py-5 text-card-foreground',
         className,
       )}
       {...props}
@@ -25,7 +25,10 @@ export function CardTitle({ className, ...props }: React.ComponentProps<'div'>) 
   return (
     <div
       data-slot="card-title"
-      className={cn('font-semibold leading-none', className)}
+      className={cn(
+        'font-[family-name:var(--font-display)] text-lg font-medium leading-none',
+        className,
+      )}
       {...props}
     />
   );

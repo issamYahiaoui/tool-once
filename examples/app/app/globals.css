@@ -1,33 +1,21 @@
 @import 'tailwindcss';
+/* The shared black and white stylesheet, kept unedited in site/. It sits in the base layer so
+   Tailwind utilities still win where a component sets one. */
+@import '../../../site/ink.css' layer(base);
 
+/* shadcn/ui variables mapped onto the ink tokens: black, white and neutral greys only. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.55 0.15 160);
-  --primary: oklch(0.5 0.13 160);
-  --primary-foreground: oklch(0.985 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.7 0.15 160);
-    --primary: oklch(0.7 0.14 160);
-    --primary-foreground: oklch(0.145 0 0);
-  }
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--fill);
+  --card-foreground: var(--ink);
+  --muted: var(--fill-2);
+  --muted-foreground: var(--ink-secondary);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--on-ink);
 }
 
 @theme inline {
@@ -44,7 +32,21 @@
   --color-primary-foreground: var(--primary-foreground);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+code,
+pre {
+  font-variant-ligatures: none;
+}
+@media (max-width: 420px) {
+  .top .wrap {
+    gap: 0;
+  }
+  .top nav a,
+  .theme {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+.top nav a,
+.theme {
+  white-space: nowrap;
 }
