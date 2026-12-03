@@ -10,8 +10,8 @@
     "coverage_lines_pct": 98.61
   },
   "example": {
-    "files": 20,
-    "code": 597
+    "files": 21,
+    "code": 622
   },
   "dependencies": {
     "runtime": 0,
@@ -50,6 +50,6 @@
       "gzip_bytes": 5590
     }
   },
-  "test_wall_time_s": 3.6,
+  "test_wall_time_s": 3.5,
   "docker_image_mb": 409.8
 }
