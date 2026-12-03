@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.0](https://github.com/issamYahiaoui/tool-once/compare/v0.1.2...v0.2.0) (2026-12-03)
+
+### Features
+
+* **site:** add a browser playground at /playground ([af021ad](https://github.com/issamYahiaoui/tool-once/commit/af021add95a51683c073d9ad3faeba21a06f1b71))
+
 ## [0.1.2](https://github.com/issamYahiaoui/tool-once/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 ### Bug Fixes
