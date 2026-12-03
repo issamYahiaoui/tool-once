@@ -26,11 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Once
             </a>
             <nav aria-label="Site">
-              <a href="https://github.com/issamYahiaoui/tool-once" data-keep>
-                GitHub
-              </a>
               <a href="https://agent-stack.mr-issam-yahiaoui.workers.dev" data-keep>
                 All projects
+              </a>
+              <a href="https://github.com/issamYahiaoui/tool-once" data-keep>
+                GitHub
               </a>
             </nav>
             <ThemeButton />

@@ -7,18 +7,11 @@ import {
   CardTitle,
 } from '@/components/ui/card.tsx';
 import { Input } from '@/components/ui/input.tsx';
+import { JsonBlock } from '@/components/json-block.tsx';
 import { DEFAULT_PROMPT, runAll, sameResult } from '@/lib/run-all.ts';
 
 // Runs the four integrations on every request (GET form, no mutation).
 export const dynamic = 'force-dynamic';
-
-function Json({ value }: { value: unknown }) {
-  return (
-    <pre className="overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-xs leading-relaxed">
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
-}
 
 export default async function Page({
   searchParams,
@@ -32,8 +25,8 @@ export default async function Page({
   const same = sameResult(reports);
 
   return (
-    <main id="main" className="wrap flex flex-col gap-6 py-10">
-      <div className="flex flex-col gap-4">
+    <main id="main" className="wrap flex flex-col gap-6 pt-15 pb-22">
+      <div className="flex flex-col gap-3">
         <h1>One tool, four integrations</h1>
         <p className="lead">
           <code>get_weather</code> is defined once in <code>tools.ts</code>. Each card below sends
@@ -62,20 +55,9 @@ export default async function Page({
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
               {report.answer ? <p className="italic">“{report.answer}”</p> : null}
-              <div>
-                <div className="mb-1 text-muted-foreground">Tool result</div>
-                <Json value={report.result} />
-              </div>
-              <details>
-                <summary className="cursor-pointer text-muted-foreground">Tool call</summary>
-                <Json value={report.call} />
-              </details>
-              <details>
-                <summary className="cursor-pointer text-muted-foreground">
-                  Definition sent to the SDK
-                </summary>
-                <Json value={report.exported} />
-              </details>
+              <JsonBlock title="Tool result" value={report.result} />
+              <JsonBlock title="Tool call" value={report.call} />
+              <JsonBlock title="Definition sent to the SDK" value={report.exported} />
             </CardContent>
           </Card>
         ))}
