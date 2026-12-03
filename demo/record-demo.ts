@@ -21,7 +21,7 @@ try {
   await page.mouse.wheel(0, 380);
   await pause(2500);
   await page.screenshot({ path: join(ROOT, 'assets/demo.png') });
-  await page.getByText('Definition sent to the SDK').first().click();
+  await page.getByText('Definition sent to the SDK').first().scrollIntoViewIfNeeded();
   await caption(page, 'The definition each SDK received, exported from one defineTool()');
   await pause(3500);
 } finally {
