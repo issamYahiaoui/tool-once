@@ -1,5 +1,6 @@
-// Smoke test for the deployed site: the page, the demo and the walkthrough are served, and
-// health.json reports the commit that was just deployed. Usage: node scripts/smoke-site.ts <url> [commit]
+// Smoke test for the deployed site: the page, the demo, the walkthrough and the playground are
+// served, and health.json reports the commit that was just deployed. The deploy job then drives
+// the live playground in a browser with site/playground/e2e.ts. Usage: node scripts/smoke-site.ts <url> [commit]
 const [base, commit] = process.argv.slice(2);
 if (!base) throw new Error('usage: node scripts/smoke-site.ts <url> [commit]');
 
@@ -17,7 +18,10 @@ const page = await get('/');
 const html = await page.text();
 if (!page.ok || !html.includes('🧰 Once'))
   failures.push(`/ returned ${String(page.status)} without the title`);
-for (const asset of ['/demo.gif', '/walkthrough.mp4']) {
+const playground = await get('/playground/');
+if (!playground.ok || !(await playground.text()).includes('Once playground'))
+  failures.push(`/playground/ returned ${String(playground.status)} without the title`);
+for (const asset of ['/demo.gif', '/walkthrough.mp4', '/playground/app.js']) {
   const response = await get(asset);
   if (!response.ok) failures.push(`${asset} returned ${String(response.status)}`);
 }

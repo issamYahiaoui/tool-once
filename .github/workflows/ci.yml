@@ -52,6 +52,9 @@ jobs:
       - run: pnpm example
       - run: pnpm --filter tool-once-example-app build
       - run: pnpm --filter tool-once-example-app demo
+      # Builds the Cloudflare site and drives the browser playground in Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:playground
       # Catches a semantic-release that cannot start on this Node version before it reaches main.
       # Pull requests only: on main a dry run verifies push access, which this job does not have.
       - if: github.event_name == 'pull_request'
@@ -160,7 +163,9 @@ jobs:
           command: deploy
       - name: Smoke-test the live site
         if: steps.deploy.outcome == 'success'
-        run: node scripts/smoke-site.ts "${{ steps.deploy.outputs.deployment-url }}" "${{ github.sha }}"
+        run: |
+          node scripts/smoke-site.ts "${{ steps.deploy.outputs.deployment-url }}" "${{ github.sha }}"
+          node site/playground/e2e.ts "${{ steps.deploy.outputs.deployment-url }}"
       - name: Report a failed deploy on the release
         if: failure() && steps.deploy.outcome != 'skipped'
         run: |
