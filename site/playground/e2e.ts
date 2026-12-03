@@ -1,5 +1,5 @@
 // Drives the playground in Chromium: the default example, an edited input, an edited definition,
-// a definition error, and a phone-sized viewport.
+// a definition error, a phone-sized viewport, the theme switch, and the colours of every page.
 //   node site/playground/e2e.ts         serves site/dist locally (run `make site` first)
 //   node site/playground/e2e.ts <url>   tests a deployed site, e.g. after a release
 import assert from 'node:assert/strict';
@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
+  '.woff2': 'font/woff2',
 };
 
 let server: Server | undefined;
@@ -29,7 +30,10 @@ function serve(): Promise<string> {
     let file = join(DIST, path);
     if (!file.startsWith(DIST)) return response.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-    if (!existsSync(file)) return response.writeHead(404).end();
+    if (!existsSync(file)) {
+      response.writeHead(404, { 'content-type': TYPES['.html'] });
+      return createReadStream(join(DIST, '404.html')).pipe(response);
+    }
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(response);
   });
@@ -88,7 +92,7 @@ void test('edited arguments get the same typed error in every format', async () 
   page.on('request', (request) => requests.push(request.url()));
   await page.getByLabel('Arguments the model sends (JSON)').fill('{ "city": "" }');
   await statusText(page, 'All 6 formats: invalid_arguments.');
-  const badges = await page.locator('#calls .badge').allInnerTexts();
+  const badges = await page.locator('#calls [data-status]').allInnerTexts();
   assert.deepEqual(badges, Array(6).fill('invalid_arguments'));
   // Nothing typed leaves the page.
   assert.deepEqual(requests, []);
@@ -130,5 +134,44 @@ void test('it fits a phone screen and works by keyboard', async () => {
   await page.getByRole('button', { name: 'Invalid arguments' }).focus();
   await page.keyboard.press('Enter');
   await statusText(page, 'All 6 formats: invalid_arguments.');
+  await page.close();
+});
+
+void test('it is dark by default and remembers the light theme', async () => {
+  const context = await browser.newContext({ colorScheme: 'light' });
+  const page = await context.newPage();
+  await page.goto(new URL('/playground/', base).toString());
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'dark');
+  assert.equal(await theme(), 'dark');
+  await page.getByRole('button', { name: 'Light theme' }).click();
+  assert.equal(await theme(), 'light');
+  await page.goto(new URL('/', base).toString());
+  assert.equal(await theme(), 'light');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  assert.equal(await theme(), 'dark');
+  await context.close();
+});
+
+void test('every page uses only black, white and grey', async () => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+  for (const path of ['/', '/playground/', '/missing-page']) {
+    await page.goto(new URL(path, base).toString());
+    const hues = await page.evaluate(() => {
+      const found = new Set<string>();
+      for (const node of document.querySelectorAll('*')) {
+        const style = getComputedStyle(node);
+        for (const value of [style.color, style.backgroundColor, style.borderTopColor]) {
+          const [r, g, b] = (value.match(/[\d.]+/g) ?? []).map(Number);
+          if (r !== g || g !== b) found.add(`${node.tagName}: ${value}`);
+        }
+      }
+      return [...found];
+    });
+    assert.deepEqual(hues, [], `${path} has colours with a hue`);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    assert.equal(overflow, 0, `${path} scrolls sideways at 375px`);
+  }
   await page.close();
 });
