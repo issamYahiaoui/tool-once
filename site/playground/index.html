@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="/theme.js"></script>
+    <script src="/ink.js" defer></script>
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -22,16 +23,14 @@
         <a class="brand" href="/">Once</a>
         <nav aria-label="Site">
           <a href="/playground/" aria-current="page">Playground</a>
-          <a href="https://github.com/issamYahiaoui/tool-once" data-keep>GitHub</a>
           <a href="https://agent-stack.mr-issam-yahiaoui.workers.dev" data-keep>All projects</a>
+          <a href="https://github.com/issamYahiaoui/tool-once" data-keep>GitHub</a>
         </nav>
-        <button id="theme" class="theme" type="button" data-theme-toggle aria-pressed="false">
-          Light theme
-        </button>
+        <button class="theme" type="button" aria-label="Light theme" aria-pressed="false"></button>
       </div>
     </header>
     <main id="main" class="wrap">
-      <div class="intro">
+      <div class="group">
         <h1>Playground</h1>
         <p class="lead">
           Define a tool once, see what every SDK receives, then dispatch the same call in each
@@ -40,7 +39,10 @@
         </p>
       </div>
       <section aria-labelledby="input-heading">
-        <h2 id="input-heading">Input</h2>
+        <div class="group">
+          <h2 id="input-heading">Input</h2>
+          <p class="muted">Start from an example, then edit the definition or the arguments.</p>
+        </div>
         <div id="presets" class="chips" role="group" aria-label="Examples"></div>
         <div class="play">
           <div class="field">
@@ -76,15 +78,20 @@
         </div>
       </section>
       <section aria-labelledby="calls-heading">
-        <h2 id="calls-heading">Dispatched calls</h2>
-        <p class="muted">
-          The same arguments as each provider sends them, run through <code>dispatch()</code>.
-          Invalid arguments get the same typed error in every format.
-        </p>
+        <div class="group">
+          <h2 id="calls-heading">Dispatched calls</h2>
+          <p class="muted">
+            The same arguments as each provider sends them, run through <code>dispatch()</code>.
+            Invalid arguments get the same typed error in every format.
+          </p>
+        </div>
         <div id="calls" class="grid"></div>
       </section>
       <section aria-labelledby="exports-heading">
-        <h2 id="exports-heading">Exported definitions</h2>
+        <div class="group">
+          <h2 id="exports-heading">Exported definitions</h2>
+          <p class="muted">What each SDK receives for the same tool, read from its exporter.</p>
+        </div>
         <div id="exports" class="grid"></div>
       </section>
     </main>

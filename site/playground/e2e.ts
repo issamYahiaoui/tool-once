@@ -77,12 +77,15 @@ after(async () => {
 void test('the default example shows a result in every format', async () => {
   const page = await open();
   await statusText(page, 'All 6 formats: ok.');
-  assert.equal(await page.locator('#calls .card').count(), 6);
-  assert.equal(await page.locator('#exports .card').count(), 6);
+  assert.equal(await page.locator('#calls [data-target]').count(), 6);
+  assert.equal(await page.locator('#exports [data-target]').count(), 6);
   const anthropic = page.locator('#calls [data-target="anthropic"]');
   assert.match(await anthropic.innerText(), /tool_result[\s\S]*Tokyo/);
+  // Results are folding JSON trees from the shared blocks, each with a Copy button.
+  assert.equal(await page.locator('#exports .block .tree').count(), 6);
+  assert.equal(await page.locator('#calls .block .copy').count(), 12);
   const mcp = page.locator('#exports [data-target="mcp"]');
-  assert.match(await mcp.innerText(), /"destructiveHint": false/);
+  assert.match(await mcp.innerText(), /destructiveHint: false/);
   await page.close();
 });
 
@@ -143,11 +146,15 @@ void test('it is dark by default and remembers the light theme', async () => {
   await page.goto(new URL('/playground/', base).toString());
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'dark');
   assert.equal(await theme(), 'dark');
-  await page.getByRole('button', { name: 'Light theme' }).click();
+  // The switch is an icon with a label, never the words.
+  const button = page.getByRole('button', { name: 'Light theme' });
+  assert.equal((await button.innerText()).trim(), '');
+  assert.equal(await button.getAttribute('aria-pressed'), 'false');
+  await button.click();
   assert.equal(await theme(), 'light');
   await page.goto(new URL('/', base).toString());
   assert.equal(await theme(), 'light');
-  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await page.getByRole('button', { name: 'Light theme', pressed: true }).click();
   assert.equal(await theme(), 'dark');
   await context.close();
 });

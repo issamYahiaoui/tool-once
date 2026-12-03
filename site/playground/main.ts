@@ -23,31 +23,42 @@ const presetBar = element('presets');
 let generation = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-function pretty(value: unknown): string {
-  return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+/** The shared block behaviour from /ink.js; the page still reads without it. */
+interface Ink {
+  json: (node: Element, value: unknown) => void;
+}
+declare global {
+  interface Window {
+    ink?: Ink;
+  }
 }
 
-function card(title: string, id: string): HTMLElement {
+/** A titled frame around a value: a folding JSON tree with Copy, or plain text. */
+function block(title: string, value: unknown): HTMLElement {
+  const figure = document.createElement('figure');
+  figure.className = 'block';
+  const caption = document.createElement('figcaption');
+  caption.textContent = title;
+  const pre = document.createElement('pre');
+  pre.tabIndex = 0;
+  pre.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  figure.append(caption, pre);
+  if (typeof value === 'object' && value !== null) window.ink?.json(pre, value);
+  return figure;
+}
+
+/** One target's dispatched call: its name and result state, then the call and the reply. */
+function target(title: string, id: string): HTMLElement {
   const article = document.createElement('article');
-  article.className = 'card';
+  article.className = 'target';
   article.dataset.target = id;
+  const head = document.createElement('div');
+  head.className = 'target-head';
   const heading = document.createElement('h3');
   heading.textContent = title;
-  article.append(heading);
+  head.append(heading);
+  article.append(head);
   return article;
-}
-
-function block(label: string, value: unknown): HTMLElement {
-  const wrapper = document.createElement('div');
-  const caption = document.createElement('p');
-  caption.className = 'label';
-  caption.textContent = label;
-  const pre = document.createElement('pre');
-  pre.className = 'out';
-  pre.tabIndex = 0;
-  pre.textContent = pretty(value);
-  wrapper.append(caption, pre);
-  return wrapper;
 }
 
 const STATE_SHAPE = { ok: 'ok', error: 'fail', timeout: 'warn' } as const;
@@ -82,10 +93,10 @@ async function render(): Promise<void> {
   else showProblem(undefined);
 
   exportsGrid.replaceChildren(
-    ...TARGETS.map((target) => {
-      const article = card(target.label, target.id);
-      article.append(block('Definition sent to the SDK', target.exportView(compiled.tool)));
-      return article;
+    ...TARGETS.map(({ id, label, exportView }) => {
+      const figure = block(label, exportView(compiled.tool));
+      figure.dataset.target = id;
+      return figure;
     }),
   );
   if (!parsed.ok) {
@@ -95,17 +106,17 @@ async function render(): Promise<void> {
   }
 
   const results = await Promise.all(
-    TARGETS.map(async (target) => {
-      const call = target.callFor(compiled.tool.name, parsed.value);
-      const result = await target.run(compiled.tool, call, { denyDestructive: deny.checked });
-      return { target, call, result };
+    TARGETS.map(async (entry) => {
+      const call = entry.callFor(compiled.tool.name, parsed.value);
+      const result = await entry.run(compiled.tool, call, { denyDestructive: deny.checked });
+      return { target: entry, call, result };
     }),
   );
   if (current !== generation) return;
   callsGrid.replaceChildren(
-    ...results.map(({ target, call, result }) => {
-      const article = card(target.label, target.id);
-      article.querySelector('h3')?.append(' ', badge(result));
+    ...results.map(({ target: { id, label }, call, result }) => {
+      const article = target(label, id);
+      article.querySelector('.target-head')?.append(badge(result));
       article.append(block('Call from the model', call));
       article.append(
         block(
