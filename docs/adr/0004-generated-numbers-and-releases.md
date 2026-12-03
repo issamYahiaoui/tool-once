@@ -4,7 +4,7 @@ Status: accepted (M5)
 
 ## Context
 
-STANDARDS 4.13 to 4.15 require README numbers that come from scripts and are checked in CI,
+The goal is README numbers that come from scripts and are checked in CI,
 releases cut by semantic-release with versions below 1.0.0, and a demo and walkthrough
 regenerated from committed scripts.
 
@@ -26,7 +26,7 @@ regenerated from committed scripts.
 - **Releases.** semantic-release with the `conventionalcommits` preset runs on `main` after CI
   passes. A `v0.0.0` tag is seeded on the first run and breaking changes bump the minor, so
   versions stay below 1.0.0. `@semantic-release/npm` runs with `npmPublish: false` (it only bumps
-  `package.json`) until the repository is public.
+  `package.json`) for now.
 - **Demos.** The short demo is a Playwright recording of the example page
   (`demo/record-demo.ts`, converted to GIF with ffmpeg); the library has a UI through its
   example, so a UI recording shows more than a terminal tape. The walkthrough

@@ -1,4 +1,4 @@
-// Shared helpers for the demo and walkthrough recordings (STANDARDS 4.15).
+// Shared helpers for the demo and walkthrough recordings.
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -4,7 +4,7 @@ Status: accepted (M2)
 
 ## Context
 
-The spec asks for exporters to five targets, reverse dispatch from each target's call shape,
+The library needs exporters to five targets, reverse dispatch from each target's call shape,
 the same typed error everywhere, and no runtime dependency other than Zod. The SDKs change
 monthly (Anthropic SDK 1.x, OpenAI SDK 7.x and AI SDK 7.x at the time of writing), so the less
 of their surface this library touches at runtime, the less breaks.

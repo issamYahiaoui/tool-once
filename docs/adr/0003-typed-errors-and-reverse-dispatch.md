@@ -4,7 +4,7 @@ Status: accepted (M3)
 
 ## Context
 
-The acceptance criteria require invalid arguments to produce the same typed error in every
+Invalid arguments must produce the same typed error in every
 format. LangChain's `tool()` and the MCP SDK's `McpServer.registerTool` both validate
 arguments with the Zod schema themselves and report failures in their own way
 (`ToolInputParsingException`; an `isError` result with a free-text message).

@@ -4,9 +4,9 @@ Status: accepted (backlog: OpenTelemetry spans)
 
 ## Context
 
-STANDARDS 4.7 asks for OpenTelemetry with the GenAI semantic conventions and the span name
+The goal is OpenTelemetry with the GenAI semantic conventions and the span name
 `execute_tool {tool}` for tool calls. `dispatch` is the one place every format passes through.
-SPEC allows no runtime dependency other than Zod, and a library must not record anything unless
+The library takes no runtime dependency other than Zod, and a library must not record anything unless
 the application has set up OpenTelemetry.
 
 ## Decision
@@ -31,7 +31,7 @@ the application has set up OpenTelemetry.
   `unknown_tool`, `denied`, `execution_failed`), or the error's class name when a `beforeRun` hook
   throws. No status description, because an execution error message can carry user data.
 - Not recorded: `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` (opt-in in the
-  convention; prompts and results are off by default per STANDARDS 4.7). The
+  convention; prompts and results are off by default). The
   `gen_ai.execute_tool.exception` log event and the `gen_ai.execute_tool.duration` metric are
   left for later.
 
