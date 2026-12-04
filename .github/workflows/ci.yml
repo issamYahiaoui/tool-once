@@ -146,7 +146,10 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: make demo-assets
       - name: Attach the demo to the release
-        run: gh release upload "$TAG" assets/demo.gif docs/walkthrough.mp4 --clobber
+        # A release run can stop after pushing the tag; create the missing GitHub release then.
+        run: |
+          gh release view "$TAG" > /dev/null || gh release create "$TAG" --verify-tag --generate-notes
+          gh release upload "$TAG" assets/demo.gif docs/walkthrough.mp4 --clobber
       - run: node scripts/build-site.ts
         env:
           GITHUB_SHA: ${{ github.sha }}
