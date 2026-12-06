@@ -159,21 +159,28 @@ void test('it is dark by default and remembers the light theme', async () => {
   await context.close();
 });
 
-void test('every page uses only black, white and grey', async () => {
+// The one accent the shared design system allows; every other colour stays grey.
+const ACCENT = ['167, 139, 250', '196, 181, 253', '109, 40, 217', '91, 33, 182'];
+
+void test('every page uses only black, white and grey, plus the accent', async () => {
   const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
   for (const path of ['/', '/playground/', '/missing-page']) {
     await page.goto(new URL(path, base).toString());
-    const hues = await page.evaluate(() => {
-      const found = new Set<string>();
-      for (const node of document.querySelectorAll('*')) {
-        const style = getComputedStyle(node);
-        for (const value of [style.color, style.backgroundColor, style.borderTopColor]) {
-          const [r, g, b] = (value.match(/[\d.]+/g) ?? []).map(Number);
-          if (r !== g || g !== b) found.add(`${node.tagName}: ${value}`);
+    const hues = await page.evaluate(
+      (accent) => {
+        const found = new Set<string>();
+        for (const node of document.querySelectorAll('*')) {
+          const style = getComputedStyle(node);
+          for (const value of [style.color, style.backgroundColor, style.borderTopColor]) {
+            const [r, g, b] = (value.match(/[\d.]+/g) ?? []).map(Number);
+            if ((r !== g || g !== b) && !accent.includes(`${r}, ${g}, ${b}`))
+              found.add(`${node.tagName}: ${value}`);
+          }
         }
-      }
-      return [...found];
-    });
+        return [...found];
+      },
+      ACCENT,
+    );
     assert.deepEqual(hues, [], `${path} has colours with a hue`);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
