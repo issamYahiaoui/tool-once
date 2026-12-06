@@ -166,21 +166,18 @@ void test('every page uses only black, white and grey, plus the accent', async (
   const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
   for (const path of ['/', '/playground/', '/missing-page']) {
     await page.goto(new URL(path, base).toString());
-    const hues = await page.evaluate(
-      (accent) => {
-        const found = new Set<string>();
-        for (const node of document.querySelectorAll('*')) {
-          const style = getComputedStyle(node);
-          for (const value of [style.color, style.backgroundColor, style.borderTopColor]) {
-            const [r, g, b] = (value.match(/[\d.]+/g) ?? []).map(Number);
-            if ((r !== g || g !== b) && !accent.includes(`${r}, ${g}, ${b}`))
-              found.add(`${node.tagName}: ${value}`);
-          }
+    const hues = await page.evaluate((accent) => {
+      const found = new Set<string>();
+      for (const node of document.querySelectorAll('*')) {
+        const style = getComputedStyle(node);
+        for (const value of [style.color, style.backgroundColor, style.borderTopColor]) {
+          const [r, g, b] = (value.match(/[\d.]+/g) ?? []).map(Number);
+          if ((r !== g || g !== b) && !accent.includes(`${String(r)}, ${String(g)}, ${String(b)}`))
+            found.add(`${node.tagName}: ${value}`);
         }
-        return [...found];
-      },
-      ACCENT,
-    );
+      }
+      return [...found];
+    }, ACCENT);
     assert.deepEqual(hues, [], `${path} has colours with a hue`);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
