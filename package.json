@@ -1,6 +1,6 @@
 {
   "name": "tool-once",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Define an agent tool once in TypeScript; use it in every SDK and over MCP.",
   "license": "MIT",
   "author": "Issam Yahiaoui",

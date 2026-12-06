@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2](https://github.com/issamYahiaoui/tool-once/compare/v0.4.1...v0.4.2) (2026-12-06)
+
+### Bug Fixes
+
+* take the shared stylesheet with the violet accent ([cea4188](https://github.com/issamYahiaoui/tool-once/commit/cea418818445d08bcb8bbe29787ed5138bc22f72))
+
 ## [0.4.1](https://github.com/issamYahiaoui/tool-once/compare/v0.4.0...v0.4.1) (2026-12-03)
 
 ### Bug Fixes
