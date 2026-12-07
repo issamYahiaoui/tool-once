@@ -20,7 +20,8 @@ key; nothing you type leaves the page.
 </p>
 
 [Walkthrough video (1.5 min)](docs/walkthrough.mp4) · [Still image](assets/demo.png) ·
-Live site: deployed to Cloudflare by CI after each release ([`site/`](site/)).
+Live site: [tool-once.mr-issam-yahiaoui.workers.dev](https://tool-once.mr-issam-yahiaoui.workers.dev),
+deployed to Cloudflare by CI after each release ([`site/`](site/)).
 
 ## Quickstart
 
