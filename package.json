@@ -4,6 +4,7 @@
   "description": "Define an agent tool once in TypeScript; use it in every SDK and over MCP.",
   "license": "MIT",
   "author": "Issam Yahiaoui",
+  "homepage": "https://tool-once.mr-issam-yahiaoui.workers.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/issamYahiaoui/tool-once.git"

@@ -20,7 +20,8 @@ key; nothing you type leaves the page.
 </p>
 
 [Walkthrough video (1.5 min)](docs/walkthrough.mp4) · [Still image](assets/demo.png) ·
-Live site: deployed to Cloudflare by CI after each release ([`site/`](site/)).
+Live site: [tool-once.mr-issam-yahiaoui.workers.dev](https://tool-once.mr-issam-yahiaoui.workers.dev),
+deployed to Cloudflare by CI after each release ([`site/`](site/)).
 
 ## Quickstart
 
@@ -92,9 +93,9 @@ CI fails when they are out of date.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Library source | 948 lines of TypeScript in 20 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 116 tests in 1390 lines | Vitest, `test/` and `examples/app/test/` |
+| Tests | 118 tests in 1405 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 4.0 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 3.7 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 17.7 kB (5.3 kB gzip) | `dist/index.js` and its relative imports, unminified |
