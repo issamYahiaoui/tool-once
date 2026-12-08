@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/issamYahiaoui/tool-once/compare/v0.4.2...v0.5.0) (2026-12-08)
+
+### Features
+
+* let a call format normalize arguments before validation ([022ed18](https://github.com/issamYahiaoui/tool-once/commit/022ed189ee765d8a6dbf1b97a0447fd4656ea661))
+* **openai:** opt-in strict-mode export with null read as an omitted field ([19621e3](https://github.com/issamYahiaoui/tool-once/commit/19621e304948e96606a4a988855c0224694efd17))
+
 ## [0.4.2](https://github.com/issamYahiaoui/tool-once/compare/v0.4.1...v0.4.2) (2026-12-06)
 
 ### Bug Fixes
