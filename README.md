@@ -71,6 +71,18 @@ const reply = await dispatch(tools, anthropicFormat, toolUse, {
 });
 ```
 
+OpenAI exports are non-strict by default. Pass `{ strict: true }` to turn on OpenAI strict mode,
+so the model's arguments always match the schema: every property becomes required, a property
+that was optional becomes nullable, and every object gets `additionalProperties: false`. Dispatch
+those calls with `openAIChatStrictFormat` or `openAIResponsesStrictFormat`, which read `null` for
+an optional field as "left out", so Zod defaults still apply. A schema strict mode cannot express
+(records, open objects, tuples) throws `ToolDefinitionError` at export.
+
+```ts
+const tools = toOpenAIChatTools([getWeather], { strict: true }); // unit: ["string", "null"]
+const replies = await dispatchAll([getWeather], openAIChatStrictFormat, toolCalls);
+```
+
 Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
 conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
 The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
@@ -92,14 +104,14 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 948 lines of TypeScript in 20 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 118 tests in 1405 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 3.7 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 1218 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 136 tests in 1742 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.2 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 4.6 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
-| Bundle size, core | 17.7 kB (5.3 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.6 kB, openai 2.8 kB, ai 2.9 kB, langchain 2.2 kB, mcp 5.5 kB gzip | each entry point with the core it imports |
+| Bundle size, core | 18.1 kB (5.4 kB gzip) | `dist/index.js` and its relative imports, unminified |
+| Bundle size, per target | anthropic 2.6 kB, openai 5.3 kB, ai 2.9 kB, langchain 2.2 kB, mcp 5.5 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
 | Dispatch time per call | p50 1.40–2.00 µs, p95 1.71–3.64 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.53 µs |
 | Export time per tool | p50 0.15–2.42 µs, p95 0.31–3.46 µs across 6 targets | `make bench`, same method |
@@ -147,8 +159,10 @@ flowchart LR
 - **One error body.** Invalid arguments, unknown tools, denied calls and failures reply with the same
   `{"error":{"code","tool","message","issues"}}` in every format, or throw the same typed error
   with `onError: 'throw'` ([ADR 3](docs/adr/0003-typed-errors-and-reverse-dispatch.md)).
-- **OpenAI `strict` is off.** Strict mode would force every field to be required and drop
-  defaults; `run` validates instead. The tradeoff: the model is not constrained at decode time.
+- **OpenAI `strict` is opt-in.** Strict mode forces every field to be required, so optional
+  fields are exported as nullable and a matching format maps `null` back to "left out" before Zod
+  validates. It stays off by default because it rejects records and open objects, and because the
+  non-strict schema is the tool's exact contract.
 - **Releases and numbers are generated.** semantic-release cuts versions below 1.0.0 from
   conventional commits; the README numbers come from scripts
   ([ADR 4](docs/adr/0004-generated-numbers-and-releases.md)).
@@ -163,7 +177,7 @@ flowchart LR
 
 | Tool | What it does well | Where tool-once differs |
 |---|---|---|
-| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for five targets; no strict mode |
+| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for five targets; strict mode is opt-in and turns optional fields into nullable ones instead of rejecting them |
 | [Anthropic `betaZodTool`](https://github.com/anthropics/anthropic-sdk-typescript) | Zod tools for the Anthropic tool runner | Works with plain `messages.create` and four other targets |
 | [Vercel AI SDK `tool()`](https://ai-sdk.dev/docs/foundations/tools) | Tools for any model the AI SDK supports, with approvals and streaming | Exports to the AI SDK too, but also to raw SDKs and MCP |
 | [LangChain `tool()`](https://js.langchain.com/docs/how_to/custom_tools/) | Tools inside LangChain and LangGraph agents, with conversion to OpenAI format | Not tied to a framework; same error body everywhere |
@@ -175,7 +189,7 @@ If you only ever target one SDK, its own helper is the better choice.
 ## When not to use this
 
 - You use one SDK and do not plan to add another or expose tools over MCP.
-- You need OpenAI strict mode or Anthropic `strict` tool inputs: tool-once exports non-strict schemas.
+- You need Anthropic `strict` tool inputs: only the OpenAI exports have a strict mode.
 - Your tool takes non-object arguments, or types JSON Schema cannot express (`z.date()`, `z.bigint()`); these are rejected at definition time.
 - You write Python (use FastMCP), or you need tool discovery, search or an agent loop: out of scope.
 

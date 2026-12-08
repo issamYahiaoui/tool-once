@@ -32,6 +32,11 @@ export interface ToolCallFormat<Call, Reply> {
   readonly name: string;
   readonly parse: (call: Call) => ParsedCall;
   readonly reply: (call: ParsedCall, outcome: CallOutcome) => Reply;
+  /**
+   * Rewrites decoded arguments before they are validated, for a format whose export changed the
+   * schema the model sees (OpenAI strict mode sends `null` for a field it leaves out).
+   */
+  readonly normalizeArgs?: (args: unknown, tool: AnyTool) => unknown;
 }
 
 export interface DispatchOptions {
@@ -82,7 +87,7 @@ export async function dispatch<Call, Reply>(
   const tracer = options.tracer ?? otelTracer;
   const outcome = await tracer.trace(
     { id: parsed.id, name: parsed.name, tool, format: format.name },
-    () => execute(toolbox, parsed, options),
+    () => execute(toolbox, parsed, format.normalizeArgs, options),
   );
   if (!outcome.ok && options.onError === 'throw') throw outcome.error;
   return format.reply(parsed, outcome);
@@ -105,12 +110,16 @@ export function inspect<Call>(
   format: ToolCallFormat<Call, unknown>,
   call: Call,
 ): InspectedCall {
-  return inspectParsed(toToolbox(tools), format.parse(call));
+  return inspectParsed(toToolbox(tools), format.parse(call), format.normalizeArgs);
 }
 
-function inspectParsed(toolbox: Toolbox, call: ParsedCall): InspectedCall {
+function inspectParsed(
+  toolbox: Toolbox,
+  call: ParsedCall,
+  normalize: ArgsNormalizer | undefined,
+): InspectedCall {
   const tool = toolbox.has(call.name) ? toolbox.get(call.name) : undefined;
-  const decoded = decodeArgs(call);
+  const decoded = decodeArgs(call, tool, normalize);
   return {
     id: call.id,
     name: call.name,
@@ -123,6 +132,7 @@ function inspectParsed(toolbox: Toolbox, call: ParsedCall): InspectedCall {
 async function execute(
   toolbox: Toolbox,
   call: ParsedCall,
+  normalize: ArgsNormalizer | undefined,
   options: DispatchOptions,
 ): Promise<CallOutcome> {
   const fail = (error: unknown): CallOutcome => ({
@@ -131,11 +141,14 @@ async function execute(
   });
   let args: unknown;
   try {
-    args = await validate(toolbox, call);
+    args = await validate(toolbox, call, normalize);
   } catch (error) {
     return fail(error);
   }
-  if (options.beforeRun && (await options.beforeRun(inspectParsed(toolbox, call))) === false) {
+  if (
+    options.beforeRun &&
+    (await options.beforeRun(inspectParsed(toolbox, call, normalize))) === false
+  ) {
     return fail(new ToolDeniedError(call.name));
   }
   const context: ToolCallContext = {
@@ -153,9 +166,13 @@ async function execute(
  * Finds the tool and parses the arguments with its schema.
  * @throws ToolNotFoundError or ToolInputError.
  */
-async function validate(toolbox: Toolbox, call: ParsedCall): Promise<unknown> {
+async function validate(
+  toolbox: Toolbox,
+  call: ParsedCall,
+  normalize: ArgsNormalizer | undefined,
+): Promise<unknown> {
   const tool = toolbox.get(call.name);
-  const decoded = decodeArgs(call);
+  const decoded = decodeArgs(call, tool, normalize);
   if (!decoded.ok) {
     throw new ToolInputError(call.name, [
       { path: [], code: 'invalid_json', message: decoded.message },
@@ -170,8 +187,19 @@ async function validate(toolbox: Toolbox, call: ParsedCall): Promise<unknown> {
 }
 
 type Decoded = { ok: true; value: unknown } | { ok: false; message: string };
+type ArgsNormalizer = NonNullable<ToolCallFormat<unknown, unknown>['normalizeArgs']>;
 
-function decodeArgs(call: ParsedCall): Decoded {
+function decodeArgs(
+  call: ParsedCall,
+  tool: AnyTool | undefined,
+  normalize: ArgsNormalizer | undefined,
+): Decoded {
+  const decoded = decodeRaw(call);
+  if (!decoded.ok || tool === undefined || normalize === undefined) return decoded;
+  return { ok: true, value: normalize(decoded.value, tool) };
+}
+
+function decodeRaw(call: ParsedCall): Decoded {
   if (call.argsEncoding === 'value') return { ok: true, value: call.args };
   if (typeof call.args !== 'string') {
     return { ok: false, message: 'arguments must be a JSON string' };
