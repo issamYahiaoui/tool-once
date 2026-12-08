@@ -33,8 +33,13 @@ of their surface this library touches at runtime, the less breaks.
   Standard JSON Schema converter. The exporter passes a schema that converts to the tool's JSON
   Schema (in the dialect the SDK asks for) and lets every value through, and `execute` calls
   `tool.run`, so invalid input becomes the library's own `ToolInputError` in a `tool-error` part.
-- **OpenAI `strict` is off.** Strict mode requires every property to be required and forbids
-  defaults, which would change the tool's contract; arguments are validated by `run` instead.
+- **OpenAI `strict` is off by default, and opt-in.** Strict mode requires every property to be
+  required and every object closed, which changes the schema the model sees. With
+  `{ strict: true }` the exporter rewrites the schema (optional properties become nullable,
+  `oneOf` becomes `anyOf`, `additionalProperties: false` everywhere) and throws
+  `ToolDefinitionError` for what strict mode cannot express. The strict formats read `null` for an
+  optional, non-nullable field as "left out" through the `normalizeArgs` step of the format port,
+  so the Zod schema, defaults included, still decides what the tool receives.
 
 ## Consequences
 
