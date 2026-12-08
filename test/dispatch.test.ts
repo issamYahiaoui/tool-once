@@ -18,7 +18,12 @@ import { aiSdkFormat } from '../src/ai.js';
 import { anthropicFormat } from '../src/anthropic.js';
 import { langChainFormat } from '../src/langchain.js';
 import { mcpFormat } from '../src/mcp.js';
-import { openAIChatFormat, openAIResponsesFormat } from '../src/openai.js';
+import {
+  openAIChatFormat,
+  openAIChatStrictFormat,
+  openAIResponsesFormat,
+  openAIResponsesStrictFormat,
+} from '../src/openai.js';
 import { deleteFile, getWeather } from './fixtures.js';
 import { captureRejection } from './helpers.js';
 
@@ -48,6 +53,25 @@ const cases: Record<string, Case> = {
   },
   'openai-responses': {
     format: openAIResponsesFormat,
+    call: (name, args) => ({
+      type: 'function_call',
+      call_id: 'id1',
+      name,
+      arguments: JSON.stringify(args),
+    }),
+    errorText: (reply: { output: string }) => reply.output,
+  },
+  'openai-chat-strict': {
+    format: openAIChatStrictFormat,
+    call: (name, args) => ({
+      id: 'id1',
+      type: 'function',
+      function: { name, arguments: JSON.stringify(args) },
+    }),
+    errorText: (reply: { content: string }) => reply.content,
+  },
+  'openai-responses-strict': {
+    format: openAIResponsesStrictFormat,
     call: (name, args) => ({
       type: 'function_call',
       call_id: 'id1',
