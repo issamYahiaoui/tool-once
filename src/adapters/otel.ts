@@ -81,7 +81,8 @@ function spanAttributes(call: TracedCall): OtelApi.Attributes {
 
 /**
  * `error.type` is the tool-once error code (`invalid_arguments`, `unknown_tool`, `denied`,
- * `execution_failed`). No status description: an execution error message can carry user data.
+ * `execution_failed`, `invalid_output`). No status description: an execution error message can
+ * carry user data.
  */
 function markFailed(otel: Api, span: OtelApi.Span, errorType: string): void {
   span.setAttribute('error.type', errorType);

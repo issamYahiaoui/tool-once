@@ -53,4 +53,23 @@ describe('defineTool types', () => {
       execute: () => null,
     });
   });
+
+  it('types run from the output schema and checks execute against it', () => {
+    const withOutput = defineTool({
+      name: 't',
+      description: 'd',
+      input: z.object({}),
+      output: z.object({ n: z.number(), unit: z.string().default('m') }),
+      execute: () => ({ n: 1 }),
+    });
+    expectTypeOf(withOutput.run).returns.resolves.toEqualTypeOf<{ n: number; unit: string }>();
+    // @ts-expect-error execute must return what the output schema accepts
+    defineTool({
+      name: 't',
+      description: 'd',
+      input: z.object({}),
+      output: z.object({ n: z.number() }),
+      execute: () => ({ n: 'one' }),
+    });
+  });
 });

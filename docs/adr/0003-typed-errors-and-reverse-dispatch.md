@@ -33,6 +33,11 @@ arguments with the Zod schema themselves and report failures in their own way
   `denied` (`ToolDeniedError`). Errors the hook throws are not mapped to `execution_failed`,
   because the tool never ran; `dispatch` rejects with them.
 
+- An optional `output` schema on `defineTool` is checked inside `runParsed`, the path every
+  format and every SDK-run export goes through, so a result that does not match raises a sixth
+  code, `invalid_output` (`ToolOutputError`, with issues like `invalid_arguments`). The parsed
+  result is what callers get, so unknown keys never reach a client that trusts the schema.
+
 ## Consequences
 
 - Running tools through `dispatch` is the only path where every format behaves identically; the

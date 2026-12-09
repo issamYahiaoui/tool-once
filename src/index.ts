@@ -7,6 +7,7 @@ export {
   type ToolCallArgs,
   type ToolCallContext,
   type ToolConfig,
+  type ToolConfigWithOutput,
   type ToolResult,
 } from './core/define-tool.js';
 export {
@@ -17,13 +18,19 @@ export {
   ToolInputError,
   ToolNotFoundError,
   ToolOnceError,
+  ToolOutputError,
   type ToolErrorCode,
   type ToolErrorPayload,
   type ToolIssue,
 } from './core/errors.js';
 export { encodeError, encodeValue, type JsonValue } from './core/encode.js';
 export { isDestructive, sourceOf, SOURCE_TOOL, type Exported } from './core/marker.js';
-export type { InputSchema, JsonObjectSchema, JsonSchemaTarget } from './core/schema.js';
+export type {
+  InputSchema,
+  JsonObjectSchema,
+  JsonSchemaTarget,
+  OutputSchema,
+} from './core/schema.js';
 export { createToolbox, type Toolbox, type ToolSource } from './application/toolbox.js';
 export {
   dispatch,

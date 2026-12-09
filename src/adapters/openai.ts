@@ -106,6 +106,8 @@ export interface OpenAIResponsesTool {
   description: string;
   parameters: ProviderJsonSchema;
   strict: boolean;
+  /** JSON Schema of the JSON value in the tool's string output; set when the tool has one. */
+  output_schema?: Record<string, unknown>;
 }
 
 /** The part of `OpenAI.Responses.ResponseFunctionToolCall` the dispatcher reads. */
@@ -134,6 +136,9 @@ export function toOpenAIResponsesTool(
       description: tool.description,
       parameters: exportSchema(tool, options),
       strict: options.strict === true,
+      ...(tool.outputJsonSchema === undefined
+        ? {}
+        : { output_schema: structuredClone(tool.outputJsonSchema) }),
     },
     tool,
   );
