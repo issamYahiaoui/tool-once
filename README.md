@@ -121,14 +121,14 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 1218 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 136 tests in 1742 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.2 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 4.6 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 1336 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 149 tests in 1976 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 5.2 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
-| Bundle size, core | 18.1 kB (5.4 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.6 kB, openai 5.3 kB, ai 2.9 kB, langchain 2.2 kB, mcp 5.5 kB gzip | each entry point with the core it imports |
+| Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
+| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.3 kB, mcp 5.9 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
 | Dispatch time per call | p50 1.40–2.00 µs, p95 1.71–3.64 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.53 µs |
 | Export time per tool | p50 0.15–2.42 µs, p95 0.31–3.46 µs across 6 targets | `make bench`, same method |
