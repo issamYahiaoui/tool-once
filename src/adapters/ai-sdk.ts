@@ -6,28 +6,30 @@ import { encodeError, toJsonValue, type JsonValue } from '../core/encode.js';
 import { tagExport, type Exported } from '../core/marker.js';
 import {
   toJsonSchemaFor,
+  toOutputJsonSchemaFor,
   type InputSchema,
-  type JsonObjectSchema,
   type JsonSchemaTarget,
+  type OutputSchema,
 } from '../core/schema.js';
 
 /**
  * A Standard Schema (v1) with a Standard JSON Schema converter. Validation always passes:
  * `execute` calls `tool.run`, so bad arguments raise the same `ToolInputError` as every
- * other format instead of an SDK-specific error.
+ * other format instead of an SDK-specific error, and results are already checked against the
+ * tool's output schema.
  */
-export interface PassThroughSchema {
+export interface PassThroughSchema<Value = Record<string, unknown>> {
   readonly '~standard': {
     readonly version: 1;
     readonly vendor: 'tool-once';
-    readonly validate: (value: unknown) => { readonly value: Record<string, unknown> };
+    readonly validate: (value: unknown) => { readonly value: Value };
     readonly jsonSchema: {
       readonly input: (options: { readonly target: string }) => Record<string, unknown>;
       readonly output: (options: { readonly target: string }) => Record<string, unknown>;
     };
     readonly types?: {
-      readonly input: Record<string, unknown>;
-      readonly output: Record<string, unknown>;
+      readonly input: Value;
+      readonly output: Value;
     };
   };
 }
@@ -36,6 +38,8 @@ export interface PassThroughSchema {
 export interface AiSdkTool {
   description: string;
   inputSchema: PassThroughSchema;
+  /** The tool's output schema, when it has one; results are validated by `tool.run`. */
+  outputSchema?: PassThroughSchema<unknown>;
   execute: (
     input: Record<string, unknown>,
     options: { readonly toolCallId: string; readonly abortSignal?: AbortSignal | undefined },
@@ -67,7 +71,10 @@ export function toAiSdkTool(tool: AnyTool): Exported<AiSdkTool> {
   return tagExport(
     {
       description: tool.description,
-      inputSchema: passThroughSchema(tool),
+      inputSchema: passThroughSchema(inputSchemaFor(tool)),
+      ...(tool.output === undefined
+        ? {}
+        : { outputSchema: passThroughSchema<unknown>(outputSchemaFor(tool)) }),
       execute: (input, options) =>
         tool.run(input, {
           toolCallId: options.toolCallId,
@@ -105,16 +112,30 @@ export const aiSdkFormat: ToolCallFormat<AiSdkToolCall, AiSdkToolResult> = {
   }),
 };
 
-function passThroughSchema(tool: AnyTool): PassThroughSchema {
-  const schemaFor = (target: string): JsonObjectSchema =>
+type SchemaFor = (target: string) => Readonly<Record<string, unknown>>;
+
+function inputSchemaFor(tool: AnyTool): SchemaFor {
+  return (target) =>
     isKnownTarget(target) && target !== 'draft-2020-12'
       ? toJsonSchemaFor(tool.input as InputSchema, target)
       : tool.inputJsonSchema;
+}
+
+function outputSchemaFor(tool: AnyTool): SchemaFor {
+  return (target) =>
+    isKnownTarget(target) && target !== 'draft-2020-12'
+      ? toOutputJsonSchemaFor(tool.output as OutputSchema, target)
+      : (tool.outputJsonSchema ?? {});
+}
+
+function passThroughSchema<Value = Record<string, unknown>>(
+  schemaFor: SchemaFor,
+): PassThroughSchema<Value> {
   return {
     '~standard': {
       version: 1,
       vendor: 'tool-once',
-      validate: (value) => ({ value: value as Record<string, unknown> }),
+      validate: (value) => ({ value: value as Value }),
       jsonSchema: {
         input: ({ target }) => ({ ...schemaFor(target) }),
         output: ({ target }) => ({ ...schemaFor(target) }),

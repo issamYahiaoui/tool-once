@@ -10,6 +10,7 @@ import {
   ToolExecutionError,
   ToolInputError,
   ToolNotFoundError,
+  ToolOutputError,
   type InspectedCall,
   type ToolCallFormat,
   type ToolOnceError,
@@ -138,6 +139,41 @@ describe('the same typed error in every format', () => {
         ],
       },
     });
+  });
+
+  it('replies with the same invalid_output body in every format', async () => {
+    const broken = defineTool({
+      name: 'broken_result',
+      description: 'Returns a result that does not match its output schema.',
+      input: z.object({}),
+      output: z.object({ count: z.number() }),
+      // Deliberately wrong at runtime; the cast stands in for an untyped implementation.
+      execute: () => ({ count: 'three' }) as unknown as { count: number },
+    });
+    const texts = await Promise.all(
+      entries.map(async ([, c]) =>
+        c.errorText(
+          (await dispatch(broken, c.format, c.call('broken_result', {}) as never)) as never,
+        ),
+      ),
+    );
+    expect(new Set(texts).size).toBe(1);
+    expect(JSON.parse(texts[0] ?? '')).toEqual({
+      error: {
+        code: 'invalid_output',
+        tool: 'broken_result',
+        message: expect.stringContaining('Invalid result from tool "broken_result"') as string,
+        issues: [{ path: ['count'], code: 'invalid_type', message: expect.any(String) as string }],
+      },
+    });
+    const errors = await Promise.all(
+      entries.map(([, c]) =>
+        captureRejection(
+          dispatch(broken, c.format, c.call('broken_result', {}) as never, { onError: 'throw' }),
+        ),
+      ),
+    );
+    for (const error of errors) expect(error).toBeInstanceOf(ToolOutputError);
   });
 
   it.each(entries)('%s: unknown tools reply with unknown_tool', async (_name, c) => {

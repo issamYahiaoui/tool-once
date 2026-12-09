@@ -1,10 +1,15 @@
 /** Stable machine-readable codes carried by every error this library throws. */
 export type ToolErrorCode =
-  'invalid_definition' | 'invalid_arguments' | 'execution_failed' | 'unknown_tool' | 'denied';
+  | 'invalid_definition'
+  | 'invalid_arguments'
+  | 'execution_failed'
+  | 'invalid_output'
+  | 'unknown_tool'
+  | 'denied';
 
 /** One validation problem, independent of the schema library and of any provider format. */
 export interface ToolIssue {
-  /** Location of the problem inside the arguments object; empty for the root. */
+  /** Location of the problem inside the arguments (or result); empty for the root. */
   readonly path: readonly (string | number)[];
   /** Short machine-readable category, e.g. `invalid_type` or `too_small`. */
   readonly code: string;
@@ -59,6 +64,19 @@ export class ToolExecutionError extends ToolOnceError {
   }
 }
 
+/** The tool ran, but its result did not match its output schema. */
+export class ToolOutputError extends ToolOnceError {
+  readonly code = 'invalid_output';
+  override readonly name = 'ToolOutputError';
+
+  constructor(
+    readonly toolName: string,
+    readonly issues: readonly ToolIssue[],
+  ) {
+    super(`Invalid result from tool "${toolName}": ${formatIssues(issues)}`);
+  }
+}
+
 /** A call named a tool that is not in the toolbox. */
 export class ToolNotFoundError extends ToolOnceError {
   readonly code = 'unknown_tool';
@@ -102,7 +120,9 @@ export function toErrorPayload(error: ToolOnceError): ToolErrorPayload {
       code: error.code,
       tool: error.toolName,
       message: error.message,
-      ...(error instanceof ToolInputError ? { issues: error.issues } : {}),
+      ...(error instanceof ToolInputError || error instanceof ToolOutputError
+        ? { issues: error.issues }
+        : {}),
     },
   };
 }

@@ -35,6 +35,31 @@ export function toJsonObjectSchema(toolName: string, input: unknown): JsonObject
   return converted as JsonObjectSchema;
 }
 
+/** Zod 4 schema for a tool's result. Any root type; MCP only carries object roots. */
+export type OutputSchema<Output = unknown> = z.ZodType<Output>;
+
+/**
+ * Converts the tool's output schema to JSON Schema (draft 2020-12, output side, so it describes
+ * the value the tool returns after parsing). Throws a `ToolDefinitionError` when the schema is
+ * not a Zod 4 schema or cannot be represented.
+ */
+export function toOutputJsonSchema(toolName: string, output: unknown): Record<string, unknown> {
+  if (!isZod4Schema(output)) {
+    throw new ToolDefinitionError(toolName, '`output` must be a Zod 4 schema (import from "zod")');
+  }
+  try {
+    const converted = z.toJSONSchema(output, { io: 'output', unrepresentable: 'throw' });
+    delete converted.$schema;
+    return converted;
+  } catch (cause) {
+    throw new ToolDefinitionError(
+      toolName,
+      '`output` contains a type JSON Schema cannot represent (e.g. z.date(), z.bigint(), z.custom())',
+      { cause },
+    );
+  }
+}
+
 /** Maps a Zod error to provider-neutral issues. */
 export function toIssues(error: z.ZodError): ToolIssue[] {
   return error.issues.map((issue) => ({
@@ -63,16 +88,27 @@ function convert(toolName: string, input: z.ZodType): Record<string, unknown> {
 /** JSON Schema dialects a consumer may ask for (Standard JSON Schema targets). */
 export type JsonSchemaTarget = 'draft-2020-12' | 'draft-07' | 'openapi-3.0';
 
+const ZOD_TARGET = {
+  'draft-2020-12': 'draft-2020-12',
+  'draft-07': 'draft-7',
+  'openapi-3.0': 'openapi-3.0',
+} as const;
+
 /** Converts an already-validated input schema to another dialect. */
 export function toJsonSchemaFor(input: InputSchema, target: JsonSchemaTarget): JsonObjectSchema {
-  const zodTarget = {
-    'draft-2020-12': 'draft-2020-12',
-    'draft-07': 'draft-7',
-    'openapi-3.0': 'openapi-3.0',
-  } as const;
-  const converted = z.toJSONSchema(input, { io: 'input', target: zodTarget[target] });
+  const converted = z.toJSONSchema(input, { io: 'input', target: ZOD_TARGET[target] });
   delete converted.$schema;
   return converted as JsonObjectSchema;
+}
+
+/** Converts an already-validated output schema to another dialect. */
+export function toOutputJsonSchemaFor(
+  output: OutputSchema,
+  target: JsonSchemaTarget,
+): Record<string, unknown> {
+  const converted = z.toJSONSchema(output, { io: 'output', target: ZOD_TARGET[target] });
+  delete converted.$schema;
+  return converted;
 }
 
 /** A mutable copy of an arguments schema, typed the way provider SDKs declare it. */

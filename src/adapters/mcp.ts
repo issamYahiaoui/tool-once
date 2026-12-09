@@ -29,17 +29,26 @@ export interface McpToolCall {
 
 /**
  * An MCP tool definition for `tools/list`. `destructiveHint` is always set explicitly because
- * MCP treats a missing hint on a non-read-only tool as destructive.
+ * MCP treats a missing hint on a non-read-only tool as destructive. A tool with an object output
+ * schema also carries `outputSchema`; MCP only allows object roots, so any other root is left out.
  */
 export function toMcpTool(tool: AnyTool): McpTool {
+  const outputSchema = mcpOutputSchema(tool);
   const definition: McpToolDefinition = {
     name: tool.name,
     description: tool.description,
     // MCP types each property schema as `object`; Zod's JSON Schema output always is.
     inputSchema: providerSchema(tool.inputJsonSchema) as McpToolDefinition['inputSchema'],
+    ...(outputSchema === undefined ? {} : { outputSchema }),
     annotations: { destructiveHint: tool.destructive },
   };
   return tagExport(definition, tool);
+}
+
+function mcpOutputSchema(tool: AnyTool): McpToolDefinition['outputSchema'] {
+  const schema = tool.outputJsonSchema;
+  if (schema?.type !== 'object') return undefined;
+  return structuredClone(schema) as McpToolDefinition['outputSchema'];
 }
 
 export function toMcpTools(tools: readonly AnyTool[]): McpTool[] {
