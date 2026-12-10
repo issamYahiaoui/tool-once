@@ -1,13 +1,13 @@
 {
   "source": {
     "files": 21,
-    "code": 1336
+    "code": 1404
   },
   "tests": {
     "files": 18,
-    "code": 1976,
-    "count": 149,
-    "coverage_lines_pct": 98.58
+    "code": 2061,
+    "count": 155,
+    "coverage_lines_pct": 98.61
   },
   "example": {
     "files": 23,
@@ -42,14 +42,14 @@
       "gzip_bytes": 3259
     },
     "langchain": {
-      "bytes": 7262,
-      "gzip_bytes": 2334
+      "bytes": 8473,
+      "gzip_bytes": 2566
     },
     "mcp": {
       "bytes": 20187,
       "gzip_bytes": 5999
     }
   },
-  "test_wall_time_s": 5.2,
+  "test_wall_time_s": 4.7,
   "docker_image_mb": 409.8
 }
