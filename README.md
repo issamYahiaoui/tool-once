@@ -100,6 +100,18 @@ const forecast = defineTool({
 });
 ```
 
+LangChain agents run exported tools themselves, and by default LangChain validates the
+arguments first, raising its own `ToolInputParsingException`. Export with
+`{ validation: 'tool-once' }` and LangChain passes the arguments through to `tool.run` instead:
+an invalid call, a failure or a bad result comes back to the agent as a `ToolMessage` with
+`status: "error"` and the shared error body, exactly what `dispatch` replies. The model sees the
+same schema in both modes.
+
+```ts
+const tools = toLangChainTools([getWeather], { validation: 'tool-once' });
+const reply = await tools[0].invoke(aiMessage.tool_calls[0]); // ToolMessage, success or error
+```
+
 Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
 conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
 The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
@@ -121,14 +133,14 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 1336 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 149 tests in 1976 lines | Vitest, `test/` and `examples/app/test/` |
+| Library source | 1404 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 155 tests in 2061 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 5.2 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 4.7 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.3 kB, mcp 5.9 kB gzip | each entry point with the core it imports |
+| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.5 kB, mcp 5.9 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
 | Dispatch time per call | p50 1.40–2.00 µs, p95 1.71–3.64 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.53 µs |
 | Export time per tool | p50 0.15–2.42 µs, p95 0.31–3.46 µs across 6 targets | `make bench`, same method |
@@ -212,9 +224,9 @@ If you only ever target one SDK, its own helper is the better choice.
 - You write Python (use FastMCP), or you need tool discovery, search or an agent loop: out of scope.
 
 > [!WARNING]
-> LangChain agents and other SDKs that run exported tools themselves validate first, so they
-> raise their own error for bad arguments. The shared error body applies when calls go through
-> `dispatch`.
+> LangChain tools exported with the default settings are validated by LangChain, which raises its
+> own error for bad arguments. Export with `{ validation: 'tool-once' }` to get the shared error
+> body there too.
 
 ## Development
 
