@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0](https://github.com/issamYahiaoui/tool-once/compare/v0.7.0...v0.8.0) (2026-12-11)
+
+### Features
+
+* **openai-agents:** export tools to the OpenAI Agents SDK ([6c0c7c4](https://github.com/issamYahiaoui/tool-once/commit/6c0c7c40dd63834aad7e0d1812fac423388c2919))
+
 ## [0.7.0](https://github.com/issamYahiaoui/tool-once/compare/v0.6.0...v0.7.0) (2026-12-10)
 
 ### Features
