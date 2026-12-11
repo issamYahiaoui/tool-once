@@ -22,10 +22,13 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
       '@langchain/core':
         specifier: ^1.5.1
-        version: 1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7))(ws@8.21.0)
+        version: 1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7))(ws@8.23.2)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(@cfworker/json-schema@4.1.7)(zod@4.6.7)
+      '@openai/agents':
+        specifier: ^0.23.2
+        version: 0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -61,7 +64,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)
       openai:
         specifier: ^7.66.0
-        version: 7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7)
+        version: 7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
       playwright:
         specifier: 1.63.0
         version: 1.63.0
@@ -109,7 +112,7 @@ importers:
         version: 16.4.6(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       openai:
         specifier: ^7.66.0
-        version: 7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7)
+        version: 7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -920,6 +923,14 @@ packages:
     resolution: {integrity: sha512-vPtTZGYxzpJBDJ4BHkPJZpC4+ceAFl+Fs1YCXy2VQiUsPRvNEJmXIE/sJLza5MroKRltPLMfJ/qIsSPHqUBr1w==}
     engines: {node: '>=20'}
 
+  '@modelcontextprotocol/client@2.5.0':
+    resolution: {integrity: sha512-timRBD/kfCcYsLoo8IVonaNJmMx5HHBe74gpdCqShZwykkW9XyhUXbvO6M6Fq1KYrs3bOnJ8VKw36hji8lSscQ==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/core@2.5.0':
+    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
+    engines: {node: '>=20'}
+
   '@modelcontextprotocol/sdk@1.32.2':
     resolution: {integrity: sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw==}
     engines: {node: '>=18'}
@@ -1035,8 +1046,35 @@ packages:
   '@octokit/types@18.0.0':
     resolution: {integrity: sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==}
 
+  '@openai/agents-core@0.23.2':
+    resolution: {integrity: sha512-f4JeEOymIhCqhXm/QvuBSACGPL6Jt7KENuSv8qP/yz+OocNhn6gJvagaMk/E3zYMQZzYWMBnrg5OKpxavBJ9BQ==}
+    peerDependencies:
+      zod: ^4.0.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
+  '@openai/agents-openai@0.23.2':
+    resolution: {integrity: sha512-O7FoOyMsFggCAoNYgv5+fOCEZPQJD0A6/gzqNQolfbu/riv6BqjpfMYNwhcprMccE7NLHD+8A+wvhjZfUTil6w==}
+    peerDependencies:
+      zod: ^4.0.0
+
+  '@openai/agents-realtime@0.23.2':
+    resolution: {integrity: sha512-bL0i0uz8wCj02SkVN71/dAVpIEYO656p9tywdGE/MY1MklUMNY9nFbtxikFNIGt1BOBl+k8HgfXhg2x44LX40Q==}
+    peerDependencies:
+      zod: ^4.0.0
+
+  '@openai/agents@0.23.2':
+    resolution: {integrity: sha512-Gb8Y8haQUWh3Ddz7UTGyHeaKoA8GRpVBIjjXooPCBmqXPpXW5za2hQCV/VqMv9hot0TMIC/7K3IEvFoPQTL+1A==}
+    peerDependencies:
+      zod: ^4.0.0
+
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
+    engines: {node: '>=8.0.0'}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
     engines: {node: '>=8.0.0'}
 
   '@opentelemetry/core@2.12.0':
@@ -1390,6 +1428,9 @@ packages:
 
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
   '@types/yargs-parser@21.0.3':
     resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
@@ -2879,6 +2920,33 @@ packages:
       zod:
         optional: true
 
+  openai@7.72.0:
+    resolution: {integrity: sha512-/izgOUJSZyWCQSiQ5rQRVDC2MUUm7cb7+nONaInzetMQ6/XObIXceVcbNUNFqsdCY4rMYqfkpffrfgo8sZv1jg==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
+      ws:
+        optional: true
+      zod:
+        optional: true
+
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
@@ -3368,6 +3436,10 @@ packages:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
 
+  tar@8.0.4:
+    resolution: {integrity: sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==}
+    engines: {node: '>=22'}
+
   temp-dir@3.0.0:
     resolution: {integrity: sha512-nHc6S/bwIilKHNRgK/3jlhDoIHcp45YgyiwcAk46Tr0LfEqGBVpmiAyuiuxeVE44m3mXnEeVhaipLOEWmH+Njw==}
     engines: {node: '>=14.16'}
@@ -3694,6 +3766,18 @@ packages:
 
   ws@8.21.0:
     resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -4378,12 +4462,12 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7))(ws@8.21.0)':
+  '@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7))(ws@8.23.2)':
     dependencies:
       '@cfworker/json-schema': 4.1.7
       '@standard-schema/spec': 1.1.0
       js-tiktoken: 1.0.21
-      langsmith: 0.14.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7))(ws@8.21.0)
+      langsmith: 0.14.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7))(ws@8.23.2)
       mustache: 4.2.0
       p-queue: 6.6.2
       zod: 4.6.7
@@ -4393,6 +4477,23 @@ snapshots:
       - '@opentelemetry/sdk-trace-base'
       - openai
       - ws
+
+  '@modelcontextprotocol/client@2.5.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.5.0
+      '@opentelemetry/api': 1.9.1
+      cross-spawn: 7.1.2
+      eventsource: 3.0.7
+      eventsource-parser: 3.1.1
+      jose: 6.2.19
+      pkce-challenge: 5.0.2
+      zod: 4.6.7
+    optional: true
+
+  '@modelcontextprotocol/core@2.5.0':
+    dependencies:
+      zod: 4.6.7
+    optional: true
 
   '@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.7)(zod@4.6.7)':
     dependencies:
@@ -4510,7 +4611,77 @@ snapshots:
     dependencies:
       '@octokit/openapi-types': 29.0.1
 
+  '@openai/agents-core@0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      debug: 4.4.3
+      openai: 7.72.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      tar: 8.0.4
+    optionalDependencies:
+      '@modelcontextprotocol/client': 2.5.0
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - google-auth-library
+      - supports-color
+      - undici
+      - ws
+
+  '@openai/agents-openai@0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)':
+    dependencies:
+      '@openai/agents-core': 0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      openai: 7.72.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - google-auth-library
+      - supports-color
+      - undici
+      - ws
+
+  '@openai/agents-realtime@0.23.2(undici@7.30.2)(zod@4.6.7)':
+    dependencies:
+      '@openai/agents-core': 0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      '@types/ws': 8.18.2
+      openai: 7.72.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      ws: 8.23.2
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - bufferutil
+      - google-auth-library
+      - supports-color
+      - undici
+      - utf-8-validate
+
+  '@openai/agents@0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)':
+    dependencies:
+      '@openai/agents-core': 0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      '@openai/agents-openai': 0.23.2(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      '@openai/agents-realtime': 0.23.2(undici@7.30.2)(zod@4.6.7)
+      openai: 7.72.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - bufferutil
+      - google-auth-library
+      - supports-color
+      - undici
+      - utf-8-validate
+      - ws
+
   '@opentelemetry/api@1.10.0': {}
+
+  '@opentelemetry/api@1.9.1':
+    optional: true
 
   '@opentelemetry/core@2.12.0(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -4842,6 +5013,10 @@ snapshots:
   '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.4
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.20.7
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -5945,14 +6120,14 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  langsmith@0.14.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7))(ws@8.21.0):
+  langsmith@0.14.1(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(openai@7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7))(ws@8.23.2):
     dependencies:
       p-queue: 6.6.2
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.10.0)
-      openai: 7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7)
-      ws: 8.21.0
+      openai: 7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7)
+      ws: 8.23.2
 
   levn@0.4.1:
     dependencies:
@@ -6229,10 +6404,16 @@ snapshots:
     dependencies:
       mimic-fn: 4.0.0
 
-  openai@7.66.0(undici@7.30.2)(ws@8.21.0)(zod@4.6.7):
+  openai@7.66.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7):
     optionalDependencies:
       undici: 7.30.2
-      ws: 8.21.0
+      ws: 8.23.2
+      zod: 4.6.7
+
+  openai@7.72.0(undici@7.30.2)(ws@8.23.2)(zod@4.6.7):
+    optionalDependencies:
+      undici: 7.30.2
+      ws: 8.23.2
       zod: 4.6.7
 
   optionator@0.9.4:
@@ -6801,6 +6982,8 @@ snapshots:
 
   tapable@2.3.4: {}
 
+  tar@8.0.4: {}
+
   temp-dir@3.0.0: {}
 
   tempy@3.2.0:
@@ -7050,6 +7233,8 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.21.0: {}
+
+  ws@8.23.2: {}
 
   xtend@4.0.2: {}
 

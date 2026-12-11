@@ -98,7 +98,7 @@ const html = page(
 <div class="group">
 <p class="eyebrow">tool-once</p>
 <h1>Define a tool once. <span class="fade">Use it in every SDK.</span></h1>
-<p class="lead">One Zod tool definition for the Anthropic, OpenAI, Vercel AI SDK and LangChain SDKs and for MCP, with one dispatcher for calls in any of those formats and one typed error body.</p>
+<p class="lead">One Zod tool definition for the Anthropic, OpenAI, OpenAI Agents, Vercel AI SDK and LangChain SDKs and for MCP, with one dispatcher for calls in their formats and one typed error body.</p>
 </div>
 <div class="actions">
 <a class="btn arrow" href="/playground/">Try it in your browser</a>
