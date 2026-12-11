@@ -15,6 +15,7 @@ import { aiSdkFormat, toAiSdkTool } from 'tool-once/ai';
 import { anthropicFormat, toAnthropicTool } from 'tool-once/anthropic';
 import { langChainFormat, toLangChainTool } from 'tool-once/langchain';
 import { mcpFormat, toMcpTool } from 'tool-once/mcp';
+import { toOpenAIAgentsTool } from 'tool-once/openai-agents';
 import {
   openAIChatFormat,
   openAIResponsesFormat,
@@ -75,6 +76,7 @@ const exporters: [string, (t: AnyTool) => unknown][] = [
   ['Vercel AI SDK', toAiSdkTool],
   ['LangChain', toLangChainTool],
   ['MCP', toMcpTool],
+  ['OpenAI Agents SDK', toOpenAIAgentsTool],
 ];
 
 const calls: [string, ToolCallFormat<never, unknown>, unknown][] = [

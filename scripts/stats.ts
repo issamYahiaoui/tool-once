@@ -16,7 +16,15 @@ const README = join(ROOT, 'README.md');
 const BENCH = join(ROOT, 'bench/results.json');
 const START = '<!-- STATS:START -->';
 const END = '<!-- STATS:END -->';
-const ENTRIES = ['index', 'anthropic', 'openai', 'ai', 'langchain', 'mcp'] as const;
+const ENTRIES = [
+  'index',
+  'anthropic',
+  'openai',
+  'ai',
+  'langchain',
+  'mcp',
+  'openai-agents',
+] as const;
 
 interface Deterministic {
   source: { files: number; code: number };
@@ -163,8 +171,8 @@ function render(stats: Stats, bench: Bench): string {
       .map((e) => `${e} ${kb(bundle[e].gzip_bytes)}`)
       .join(', ')} gzip | each entry point with the core it imports |`,
     `| Example app image | ${stats.docker_image_mb === null ? 'not measured' : `${String(stats.docker_image_mb)} MB`} | \`docker image inspect\` on \`examples/app/Dockerfile\` (node:22-slim) |`,
-    `| Dispatch time per call | p50 ${range(dispatchRows.map((r) => r.p50_us))} µs, p95 ${range(dispatchRows.map((r) => r.p95_us))} µs across 6 formats | \`make bench\`: ${method}; \`tool.run\` alone is p50 ${run ? run.p50_us.toFixed(2) : '?'} µs |`,
-    `| Export time per tool | p50 ${range(exportRows.map((r) => r.p50_us))} µs, p95 ${range(exportRows.map((r) => r.p95_us))} µs across 6 targets | \`make bench\`, same method |`,
+    `| Dispatch time per call | p50 ${range(dispatchRows.map((r) => r.p50_us))} µs, p95 ${range(dispatchRows.map((r) => r.p95_us))} µs across ${String(dispatchRows.length)} formats | \`make bench\`: ${method}; \`tool.run\` alone is p50 ${run ? run.p50_us.toFixed(2) : '?'} µs |`,
+    `| Export time per tool | p50 ${range(exportRows.map((r) => r.p50_us))} µs, p95 ${range(exportRows.map((r) => r.p95_us))} µs across ${String(exportRows.length)} targets | \`make bench\`, same method |`,
     '',
     `Benchmark machine: ${bench.machine}, Node ${bench.node}, commit \`${bench.commit}\`, ${bench.date}. Raw results: [\`bench/results.json\`](bench/results.json).`,
     '',
