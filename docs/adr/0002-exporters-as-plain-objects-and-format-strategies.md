@@ -15,8 +15,11 @@ of their surface this library touches at runtime, the less breaks.
   and Responses) and the Vercel AI SDK only need plain objects. Their exporters return objects
   typed structurally to match the SDK types; tests assert assignability with `satisfies` against
   the installed SDKs and drive the real clients with a fake `fetch` or the AI SDK mock model.
-  Only LangChain (`tool()`, `ToolMessage`) and MCP (request schemas) are imported, from their own
-  entry points (`tool-once/langchain`, `tool-once/mcp`), as optional peers.
+  Only LangChain (`tool()`, `ToolMessage`), MCP (request schemas) and the OpenAI Agents SDK
+  (`tool()`) are imported, from their own entry points (`tool-once/langchain`, `tool-once/mcp`,
+  `tool-once/openai-agents`), as optional peers. An Agents SDK function tool carries runtime
+  behaviour (`invoke`, `needsApproval`, `isEnabled`, timeouts) that changes between releases, so
+  it is built with the SDK's own `tool()` rather than copied as a plain object.
 - **Strategy pattern for dispatch.** A `ToolCallFormat<Call, Reply>` port has two functions:
   `parse` a provider call into `{ id, name, args }` and `reply` with an outcome in the provider's
   shape. One `dispatch()` use case does lookup, JSON decoding, validation and execution for all
@@ -25,7 +28,8 @@ of their surface this library touches at runtime, the less breaks.
   format (`is_error` on Anthropic, `isError` on MCP, `error-json` on the AI SDK, a `status:
 "error"` `ToolMessage` on LangChain). `onError: 'throw'` raises the typed error instead.
 - **The destructive flag travels with the export.** Where the format has a field for it, it is
-  used: MCP `annotations.destructiveHint`, AI SDK and LangChain `metadata.destructive`. Every
+  used: MCP `annotations.destructiveHint`, AI SDK and LangChain `metadata.destructive`, and
+  `needsApproval` on the OpenAI Agents SDK, which pauses the run before the tool executes. Every
   export also carries its source tool under the `Symbol.for('tool-once.source')` key, which
   `JSON.stringify` skips (never sent to a provider) and object spread keeps;
   `isDestructive(exported)` and `inspect(...)` read it before anything runs.
@@ -33,6 +37,10 @@ of their surface this library touches at runtime, the less breaks.
   Standard JSON Schema converter. The exporter passes a schema that converts to the tool's JSON
   Schema (in the dialect the SDK asks for) and lets every value through, and `execute` calls
   `tool.run`, so invalid input becomes the library's own `ToolInputError` in a `tool-error` part.
+- **The OpenAI Agents SDK validates through `run`.** Its runner executes tools itself, so the
+  exported tool takes the JSON Schema non-strict (the SDK then only decodes the JSON) and calls
+  `tool.run`; its `errorFunction` returns the shared error body for every library error, so the
+  model reads the same text it would get from `dispatch`.
 - **OpenAI `strict` is off by default, and opt-in.** Strict mode requires every property to be
   required and every object closed, which changes the schema the model sees. With
   `{ strict: true }` the exporter rewrites the schema (optional properties become nullable,

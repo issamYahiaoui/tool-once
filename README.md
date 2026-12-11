@@ -5,7 +5,7 @@
 
 # 🧰 Once
 
-Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, Vercel AI SDK and LangChain SDKs and over MCP.
+Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, OpenAI Agents, Vercel AI SDK and LangChain SDKs and over MCP.
 
 **[Try it in your browser](https://tool-once.mr-issam-yahiaoui.workers.dev/playground/)**: edit a
 tool definition, see what each SDK receives, and dispatch a call in every format. No install, no
@@ -58,9 +58,11 @@ const results = await dispatchAll([getWeather], anthropicFormat, toolUses); // t
 | Vercel AI SDK | `toAiSdkTools` from `tool-once/ai` (a `ToolSet`) | `aiSdkFormat`: `tool-call` part → `tool-result` part |
 | LangChain JS | `toLangChainTools` from `tool-once/langchain` | `langChainFormat`: `AIMessage.tool_calls[]` → `ToolMessage` |
 | MCP | `toMcpTools`, `serveMcpTools(server, tools)` from `tool-once/mcp` | `mcpFormat`: `tools/call` params → `CallToolResult` |
+| OpenAI Agents SDK | `toOpenAIAgentsTools` from `tool-once/openai-agents` | Run by the SDK's runner; its calls are Responses `function_call` items |
 
 Every export carries the `destructive` flag (`annotations.destructiveHint` on MCP, `metadata` on
-the AI SDK and LangChain, and a non-serialised marker everywhere, read with `isDestructive()`).
+the AI SDK and LangChain, `needsApproval` on the OpenAI Agents SDK, and a non-serialised marker
+everywhere, read with `isDestructive()`).
 `inspect(tools, format, call)` reads a call without running it. To confirm inside `dispatch`
 instead, pass a `beforeRun` hook: it receives the same inspected call after the arguments are
 validated, and returning `false` skips the tool and replies with a `denied` error in that format.
@@ -112,6 +114,23 @@ const tools = toLangChainTools([getWeather], { validation: 'tool-once' });
 const reply = await tools[0].invoke(aiMessage.tool_calls[0]); // ToolMessage, success or error
 ```
 
+The OpenAI Agents SDK runs tools inside its own agent loop, so `toOpenAIAgentsTools` returns
+function tools built with the SDK's `tool()`. tool-once validates the arguments, and an invalid
+call, a failure or a bad result goes back to the model as the shared error body, the same text
+`dispatch` replies. A destructive tool gets `needsApproval: true`, so the run stops with an
+interruption before it executes. `{ strict: true }` works as for the other OpenAI exports, and an
+object `output` schema is sent as the Responses `output_schema`.
+
+```ts
+import { Agent, run } from '@openai/agents';
+import { toOpenAIAgentsTools } from 'tool-once/openai-agents';
+
+const agent = new Agent({ name: 'files', tools: toOpenAIAgentsTools([getWeather, deleteFile]) });
+const result = await run(agent, 'Delete /tmp/report.txt');
+for (const call of result.interruptions) result.state.approve(call); // after asking a person
+const resumed = await run(agent, result.state);
+```
+
 Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
 conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
 The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
@@ -133,28 +152,29 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 1404 lines of TypeScript in 21 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 155 tests in 2061 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.6 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 4.7 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 1470 lines of TypeScript in 23 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 165 tests in 2254 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.7 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 4.2 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
-| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
+| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.5 kB, mcp 5.9 kB gzip | each entry point with the core it imports |
+| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.5 kB, mcp 5.9 kB, openai-agents 5.7 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
-| Dispatch time per call | p50 1.40–2.00 µs, p95 1.71–3.64 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.53 µs |
-| Export time per tool | p50 0.15–2.42 µs, p95 0.31–3.46 µs across 6 targets | `make bench`, same method |
+| Dispatch time per call | p50 2.14–2.59 µs, p95 2.48–3.47 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.71 µs |
+| Export time per tool | p50 0.17–3.40 µs, p95 0.43–9.36 µs across 7 targets | `make bench`, same method |
 
-Benchmark machine: Intel(R) Xeon(R) Processor @ 2.30GHz (4 cores), linux x64, Node v22.23.5, commit `add7721`, 2026-12-02. Raw results: [`bench/results.json`](bench/results.json).
+Benchmark machine: Intel(R) Xeon(R) Processor @ 2.30GHz (4 cores), linux x64, Node v22.23.5, commit `e3f5275`, 2026-12-11. Raw results: [`bench/results.json`](bench/results.json).
 
 | Target | Export p50 / p95 (µs) | Dispatch p50 / p95 (µs) |
 |---|---|---|
-| Anthropic | 2.30 / 2.54 | 1.40 / 2.38 |
-| OpenAI Chat | 2.34 / 2.48 | 1.56 / 1.71 |
-| OpenAI Responses | 2.42 / 3.46 | 1.60 / 3.59 |
-| Vercel AI SDK | 0.15 / 0.31 | 1.82 / 3.64 |
-| LangChain | 0.24 / 0.58 | 1.62 / 2.28 |
-| MCP | 2.39 / 3.26 | 2.00 / 2.24 |
+| Anthropic | 2.42 / 2.79 | 2.14 / 3.02 |
+| OpenAI Chat | 2.50 / 2.94 | 2.24 / 2.62 |
+| OpenAI Responses | 2.43 / 2.87 | 2.19 / 2.48 |
+| Vercel AI SDK | 0.17 / 0.43 | 2.25 / 2.61 |
+| LangChain | 0.27 / 0.63 | 2.24 / 2.49 |
+| MCP | 2.44 / 2.95 | 2.59 / 3.47 |
+| OpenAI Agents SDK | 3.40 / 9.36 | – |
 <!-- STATS:END -->
 
 ## How it works
@@ -175,8 +195,9 @@ flowchart LR
 - `src/application` holds the toolbox and the `dispatch` use case, which reads calls through a
   `ToolCallFormat` port.
 - `src/adapters` has one file per SDK. Anthropic, OpenAI and the AI SDK need no import at all
-  (plain objects, checked against the SDK types in tests); LangChain and MCP import their SDK
-  from their own entry points, so a user who never imports `tool-once/mcp` never loads it.
+  (plain objects, checked against the SDK types in tests); LangChain, MCP and the OpenAI Agents
+  SDK import their SDK from their own entry points, so a user who never imports `tool-once/mcp`
+  never loads it.
 
 ## Design decisions and tradeoffs
 
@@ -207,9 +228,10 @@ flowchart LR
 
 | Tool | What it does well | Where tool-once differs |
 |---|---|---|
-| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for five targets; strict mode is opt-in and turns optional fields into nullable ones instead of rejecting them |
+| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for six targets; strict mode is opt-in and turns optional fields into nullable ones instead of rejecting them |
 | [Anthropic `betaZodTool`](https://github.com/anthropics/anthropic-sdk-typescript) | Zod tools for the Anthropic tool runner | Works with plain `messages.create` and four other targets |
 | [Vercel AI SDK `tool()`](https://ai-sdk.dev/docs/foundations/tools) | Tools for any model the AI SDK supports, with approvals and streaming | Exports to the AI SDK too, but also to raw SDKs and MCP |
+| [OpenAI Agents SDK `tool()`](https://openai.github.io/openai-agents-js/guides/tools/) | Function tools with approvals, guardrails and timeouts inside the SDK's agent loop | Exports to it with `needsApproval` from `destructive`, and the same tool also serves the raw SDKs and MCP |
 | [LangChain `tool()`](https://js.langchain.com/docs/how_to/custom_tools/) | Tools inside LangChain and LangGraph agents, with conversion to OpenAI format | Not tied to a framework; same error body everywhere |
 | [MCP TypeScript SDK `registerTool`](https://github.com/modelcontextprotocol/typescript-sdk) | The reference way to write an MCP server | Serves the same tools over MCP that your agent calls in process |
 | [FastMCP](https://github.com/jlowin/fastmcp) (Python) | The hub for Python tools, consumed over MCP | TypeScript only; use FastMCP in Python |

@@ -1,13 +1,13 @@
 {
   "source": {
-    "files": 21,
-    "code": 1404
+    "files": 23,
+    "code": 1470
   },
   "tests": {
-    "files": 18,
-    "code": 2061,
-    "count": 155,
-    "coverage_lines_pct": 98.61
+    "files": 19,
+    "code": 2254,
+    "count": 165,
+    "coverage_lines_pct": 98.67
   },
   "example": {
     "files": 23,
@@ -21,6 +21,7 @@
     "optional_peers": [
       "@langchain/core",
       "@modelcontextprotocol/sdk",
+      "@openai/agents",
       "@opentelemetry/api"
     ]
   },
@@ -48,8 +49,12 @@
     "mcp": {
       "bytes": 20187,
       "gzip_bytes": 5999
+    },
+    "openai-agents": {
+      "bytes": 20791,
+      "gzip_bytes": 5800
     }
   },
-  "test_wall_time_s": 4.7,
+  "test_wall_time_s": 4.2,
   "docker_image_mb": 409.8
 }
