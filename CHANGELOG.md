@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.0](https://github.com/issamYahiaoui/tool-once/compare/v0.8.0...v0.9.0) (2026-12-14)
+
+### Features
+
+* export tools as a Claude Agent SDK in-process server ([ea9abb9](https://github.com/issamYahiaoui/tool-once/commit/ea9abb92182dff3a3e4d7a3828ae71243d40fa7f))
+
 ## [0.8.0](https://github.com/issamYahiaoui/tool-once/compare/v0.7.0...v0.8.0) (2026-12-11)
 
 ### Features
