@@ -41,6 +41,14 @@ of their surface this library touches at runtime, the less breaks.
   exported tool takes the JSON Schema non-strict (the SDK then only decodes the JSON) and calls
   `tool.run`; its `errorFunction` returns the shared error body for every library error, so the
   model reads the same text it would get from `dispatch`.
+- **The Claude Agent SDK gets an in-process MCP server, served by `dispatch`.** The SDK takes
+  tools as in-process MCP servers. Its `tool()` helper wants a Zod object shape and registers it
+  with the MCP server, which then validates arguments before the handler runs and answers bad
+  ones with its own error. `toClaudeAgentServer` instead creates the server with
+  `createSdkMcpServer()` and no tools, and sets the `tools/list` and `tools/call` handlers on it,
+  as `serveMcpTools` does: the model sees the exact JSON Schema, `destructiveHint` is set, and
+  every failure is the shared error body. The SDK bundles its own MCP server class, so only its
+  documented `instance` is used, through the MCP request handler API.
 - **OpenAI `strict` is off by default, and opt-in.** Strict mode requires every property to be
   required and every object closed, which changes the schema the model sees. With
   `{ strict: true }` the exporter rewrites the schema (optional properties become nullable,

@@ -16,6 +16,7 @@ import { anthropicFormat, toAnthropicTool } from 'tool-once/anthropic';
 import { langChainFormat, toLangChainTool } from 'tool-once/langchain';
 import { mcpFormat, toMcpTool } from 'tool-once/mcp';
 import { toOpenAIAgentsTool } from 'tool-once/openai-agents';
+import { toClaudeAgentServer } from 'tool-once/claude-agent';
 import {
   openAIChatFormat,
   openAIResponsesFormat,
@@ -77,6 +78,7 @@ const exporters: [string, (t: AnyTool) => unknown][] = [
   ['LangChain', toLangChainTool],
   ['MCP', toMcpTool],
   ['OpenAI Agents SDK', toOpenAIAgentsTool],
+  ['Claude Agent SDK', (t) => toClaudeAgentServer(t)],
 ];
 
 const calls: [string, ToolCallFormat<never, unknown>, unknown][] = [

@@ -1,13 +1,13 @@
 {
   "source": {
-    "files": 23,
-    "code": 1470
+    "files": 25,
+    "code": 1514
   },
   "tests": {
-    "files": 19,
-    "code": 2254,
-    "count": 165,
-    "coverage_lines_pct": 98.67
+    "files": 21,
+    "code": 2491,
+    "count": 174,
+    "coverage_lines_pct": 98.71
   },
   "example": {
     "files": 23,
@@ -19,6 +19,7 @@
       "zod"
     ],
     "optional_peers": [
+      "@anthropic-ai/claude-agent-sdk",
       "@langchain/core",
       "@modelcontextprotocol/sdk",
       "@openai/agents",
@@ -53,8 +54,12 @@
     "openai-agents": {
       "bytes": 20791,
       "gzip_bytes": 5800
+    },
+    "claude-agent": {
+      "bytes": 22599,
+      "gzip_bytes": 6546
     }
   },
-  "test_wall_time_s": 4.2,
+  "test_wall_time_s": 5.9,
   "docker_image_mb": 409.8
 }

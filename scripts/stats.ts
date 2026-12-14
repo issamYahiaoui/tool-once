@@ -24,6 +24,7 @@ const ENTRIES = [
   'langchain',
   'mcp',
   'openai-agents',
+  'claude-agent',
 ] as const;
 
 interface Deterministic {

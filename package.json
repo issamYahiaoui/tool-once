@@ -48,6 +48,10 @@
       "types": "./dist/openai-agents.d.ts",
       "import": "./dist/openai-agents.js"
     },
+    "./claude-agent": {
+      "types": "./dist/claude-agent.d.ts",
+      "import": "./dist/claude-agent.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -76,6 +80,7 @@
     "test:playground": "node scripts/build-site.ts && node site/playground/e2e.ts"
   },
   "peerDependencies": {
+    "@anthropic-ai/claude-agent-sdk": ">=0.3.0",
     "@langchain/core": ">=1.0.0",
     "@modelcontextprotocol/sdk": ">=1.20.0",
     "@openai/agents": ">=0.23.0",
@@ -83,6 +88,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.346",
     "@anthropic-ai/sdk": "^1.15.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
@@ -112,6 +118,9 @@
     "zod": "4.6.7"
   },
   "peerDependenciesMeta": {
+    "@anthropic-ai/claude-agent-sdk": {
+      "optional": true
+    },
     "@langchain/core": {
       "optional": true
     },
