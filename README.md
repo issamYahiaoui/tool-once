@@ -5,7 +5,7 @@
 
 # 🧰 Once
 
-Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, OpenAI Agents, Claude Agent, Vercel AI SDK and LangChain SDKs and over MCP.
+Define an agent tool once in TypeScript; use it in the Anthropic, OpenAI, OpenAI Agents, Claude Agent, Google Gemini, Vercel AI SDK and LangChain SDKs and over MCP.
 
 **[Try it in your browser](https://tool-once.mr-issam-yahiaoui.workers.dev/playground/)**: edit a
 tool definition, see what each SDK receives, and dispatch a call in every format. No install, no
@@ -60,6 +60,7 @@ const results = await dispatchAll([getWeather], anthropicFormat, toolUses); // t
 | MCP | `toMcpTools`, `serveMcpTools(server, tools)` from `tool-once/mcp` | `mcpFormat`: `tools/call` params → `CallToolResult` |
 | OpenAI Agents SDK | `toOpenAIAgentsTools` from `tool-once/openai-agents` | Run by the SDK's runner; its calls are Responses `function_call` items |
 | Claude Agent SDK | `toClaudeAgentServer(tools)` from `tool-once/claude-agent` | An in-process MCP server; its calls are answered by `mcpFormat` |
+| Google Gemini | `toGeminiTool(tools)` (`functionDeclarations`) from `tool-once/gemini` | `geminiFormat`: `functionCall` part → `functionResponse` part |
 
 Every export carries the `destructive` flag (`annotations.destructiveHint` on MCP and the Claude Agent SDK, `metadata` on
 the AI SDK and LangChain, `needsApproval` on the OpenAI Agents SDK, and a non-serialised marker
@@ -91,7 +92,7 @@ trust the shape. A result that does not match fails with `ToolOutputError` (code
 `invalid_output`, with issues, in the same error body as everything else) instead of reaching the
 model. The schema is exported as MCP `outputSchema` (object roots only, as MCP requires; replies
 then carry a matching `structuredContent`), as the AI SDK `outputSchema`, and as OpenAI Responses
-`output_schema`. Chat Completions and Anthropic have no field for it.
+`output_schema` and as Gemini `response`. Chat Completions and Anthropic have no field for it.
 
 ```ts
 const forecast = defineTool({
@@ -155,6 +156,28 @@ for await (const message of query({
 }
 ```
 
+Gemini takes function declarations whose `parameters` use its own subset of the OpenAPI 3.0
+schema (upper-case types, no `exclusiveMinimum`, `multipleOf`, `$ref` or open maps, string enums
+only). `toGeminiTool(tools)` converts each tool's Zod schema to that subset and throws
+`ToolDefinitionError` at export, naming the keyword and the field, when it cannot be expressed, so
+a constraint is never dropped silently. Export with `{ schema: 'json-schema' }` to send the full
+JSON Schema as `parametersJsonSchema` instead. An `output` schema goes out as `response` (or
+`responseJsonSchema`). `geminiFormat` replies with `{ output }` on success and the shared error
+body (`{ error }`) on failure, the two keys the Gemini API reads.
+
+```ts
+import { GoogleGenAI } from '@google/genai';
+import { geminiFormat, toGeminiTool } from 'tool-once/gemini';
+
+const config = { tools: [toGeminiTool([getWeather])] };
+const response = await ai.models.generateContent({ model, contents, config });
+const replies = await dispatchAll([getWeather], geminiFormat, response.functionCalls ?? []);
+contents.push(response.candidates[0].content, {
+  role: 'user',
+  parts: replies.map((functionResponse) => ({ functionResponse })),
+});
+```
+
 Every `dispatch` is traced as an OpenTelemetry `execute_tool {tool}` span (GenAI semantic
 conventions v0.1.0) when `@opentelemetry/api` is installed and a tracer provider is registered.
 The span carries `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.description` and, on
@@ -176,30 +199,31 @@ CI fails when they are out of date.
 <!-- STATS:START -->
 | Metric | Value | How it was measured |
 |---|---|---|
-| Library source | 1514 lines of TypeScript in 25 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 174 tests in 2491 lines | Vitest, `test/` and `examples/app/test/` |
-| Line coverage | 98.7 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 5.9 s | `make stats`, including type tests and the example's end-to-end test |
+| Library source | 1715 lines of TypeScript in 28 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
+| Tests | 197 tests in 2867 lines | Vitest, `test/` and `examples/app/test/` |
+| Line coverage | 98.9 % of `src/` | `vitest run --coverage` (v8) |
+| Test suite wall time | 6.6 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
-| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @anthropic-ai/claude-agent-sdk, @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
+| Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @anthropic-ai/claude-agent-sdk, @google/genai, @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
-| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.5 kB, mcp 5.9 kB, openai-agents 5.7 kB, claude-agent 6.4 kB gzip | each entry point with the core it imports |
+| Bundle size, per target | anthropic 2.8 kB, openai 5.6 kB, ai 3.2 kB, langchain 2.5 kB, mcp 5.9 kB, openai-agents 5.7 kB, claude-agent 6.4 kB, gemini 4.7 kB gzip | each entry point with the core it imports |
 | Example app image | 409.8 MB | `docker image inspect` on `examples/app/Dockerfile` (node:22-slim) |
-| Dispatch time per call | p50 2.40–2.79 µs, p95 3.57–4.91 µs across 6 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.89 µs |
-| Export time per tool | p50 0.23–68.28 µs, p95 0.66–82.79 µs across 8 targets | `make bench`, same method |
+| Dispatch time per call | p50 2.57–3.02 µs, p95 3.75–7.97 µs across 7 formats | `make bench`: 50 runs × 1000 calls after 5 warm-up runs; `tool.run` alone is p50 0.91 µs |
+| Export time per tool | p50 0.20–63.61 µs, p95 0.51–80.16 µs across 9 targets | `make bench`, same method |
 
-Benchmark machine: Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64, Node v22.23.5, commit `224ef1d`, 2026-12-14. Raw results: [`bench/results.json`](bench/results.json).
+Benchmark machine: Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64, Node v22.23.5, commit `160af69`, 2026-12-15. Raw results: [`bench/results.json`](bench/results.json).
 
 | Target | Export p50 / p95 (µs) | Dispatch p50 / p95 (µs) |
 |---|---|---|
-| Anthropic | 2.74 / 3.51 | 2.40 / 3.93 |
-| OpenAI Chat | 2.91 / 3.63 | 2.69 / 4.91 |
-| OpenAI Responses | 2.89 / 3.74 | 2.64 / 3.93 |
-| Vercel AI SDK | 0.23 / 0.66 | 2.72 / 4.05 |
-| LangChain | 0.32 / 0.96 | 2.50 / 3.57 |
-| MCP | 2.86 / 3.43 | 2.79 / 4.06 |
-| OpenAI Agents SDK | 4.05 / 12.27 | – |
-| Claude Agent SDK | 68.28 / 82.79 | – |
+| Anthropic | 2.65 / 3.71 | 2.78 / 7.11 |
+| OpenAI Chat | 2.75 / 3.28 | 2.57 / 3.99 |
+| OpenAI Responses | 2.92 / 3.24 | 2.59 / 3.75 |
+| Vercel AI SDK | 0.20 / 0.51 | 2.85 / 3.92 |
+| LangChain | 0.28 / 0.67 | 2.60 / 3.83 |
+| MCP | 2.78 / 3.19 | 3.02 / 4.35 |
+| OpenAI Agents SDK | 4.10 / 9.35 | – |
+| Claude Agent SDK | 63.61 / 80.16 | – |
+| Gemini | 9.53 / 10.71 | 2.86 / 7.97 |
 <!-- STATS:END -->
 
 ## How it works
@@ -208,18 +232,18 @@ Benchmark machine: Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64, No
 flowchart LR
   D["defineTool()<br>name, description,<br>Zod input, execute"] --> T["Tool<br>inputJsonSchema<br>run() / runParsed()"]
   T --> E["Exporters<br>(adapters)"]
-  E --> A[Anthropic] & O[OpenAI] & V[AI SDK] & L[LangChain] & M[MCP]
-  A & O & V & L & M -- "tool call" --> F["ToolCallFormat.parse<br>(strategy per format)"]
+  E --> A[Anthropic] & O[OpenAI] & V[AI SDK] & L[LangChain] & M[MCP] & G[Gemini]
+  A & O & V & L & M & G -- "tool call" --> F["ToolCallFormat.parse<br>(strategy per format)"]
   F --> X["dispatch()<br>lookup, decode JSON,<br>validate, execute"]
   X --> R["ToolCallFormat.reply<br>result or shared error body"]
-  R -- "tool result" --> A & O & V & L & M
+  R -- "tool result" --> A & O & V & L & M & G
 ```
 
 - `src/core` is the domain: `defineTool`, typed errors, the JSON Schema conversion (Zod 4's own
   `z.toJSONSchema`) and result encoding. No SDK imports.
 - `src/application` holds the toolbox and the `dispatch` use case, which reads calls through a
   `ToolCallFormat` port.
-- `src/adapters` has one file per SDK. Anthropic, OpenAI and the AI SDK need no import at all
+- `src/adapters` has one file per SDK. Anthropic, OpenAI, Gemini and the AI SDK need no import at all
   (plain objects, checked against the SDK types in tests); LangChain, MCP and the OpenAI and Claude
   Agent SDKs import their SDK from their own entry points, so a user who never imports `tool-once/mcp`
   never loads it.
@@ -253,11 +277,12 @@ flowchart LR
 
 | Tool | What it does well | Where tool-once differs |
 |---|---|---|
-| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for seven targets; strict mode is opt-in and turns optional fields into nullable ones instead of rejecting them |
-| [Anthropic `betaZodTool`](https://github.com/anthropics/anthropic-sdk-typescript) | Zod tools for the Anthropic tool runner | Works with plain `messages.create` and four other targets |
+| [OpenAI `zodFunction`](https://github.com/openai/openai-node/blob/master/helpers.md) | Strict-mode function tools with parsed arguments, for OpenAI only | One definition for eight targets; strict mode is opt-in and turns optional fields into nullable ones instead of rejecting them |
+| [Anthropic `betaZodTool`](https://github.com/anthropics/anthropic-sdk-typescript) | Zod tools for the Anthropic tool runner | Works with plain `messages.create` and the other targets |
 | [Vercel AI SDK `tool()`](https://ai-sdk.dev/docs/foundations/tools) | Tools for any model the AI SDK supports, with approvals and streaming | Exports to the AI SDK too, but also to raw SDKs and MCP |
 | [OpenAI Agents SDK `tool()`](https://openai.github.io/openai-agents-js/guides/tools/) | Function tools with approvals, guardrails and timeouts inside the SDK's agent loop | Exports to it with `needsApproval` from `destructive`, and the same tool also serves the raw SDKs and MCP |
 | [Claude Agent SDK `tool()` and `createSdkMcpServer()`](https://code.claude.com/docs/en/agent-sdk/custom-tools) | In-process MCP tools for the Claude Code agent loop, with permissions and hooks | Builds the same in-process server from a tool-once tool, with the shared error body instead of the MCP validation error |
+| [Google Gen AI SDK function calling](https://ai.google.dev/gemini-api/docs/function-calling) | Function declarations written by hand, or `mcpToTool()` to call an MCP client's tools | Generates the declarations from Zod, rejects what the schema subset cannot express, and validates each call before it runs |
 | [LangChain `tool()`](https://js.langchain.com/docs/how_to/custom_tools/) | Tools inside LangChain and LangGraph agents, with conversion to OpenAI format | Not tied to a framework; same error body everywhere |
 | [MCP TypeScript SDK `registerTool`](https://github.com/modelcontextprotocol/typescript-sdk) | The reference way to write an MCP server | Serves the same tools over MCP that your agent calls in process |
 | [FastMCP](https://github.com/jlowin/fastmcp) (Python) | The hub for Python tools, consumed over MCP | TypeScript only; use FastMCP in Python |
