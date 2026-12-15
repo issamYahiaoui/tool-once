@@ -24,7 +24,7 @@ async function runEverywhere(source: string, args: unknown, denyDestructive = fa
 const statusOf = (result: RunResult) => (result.status === 'error' ? result.code : result.status);
 
 describe('playground engine', () => {
-  it('covers the six call formats', () => {
+  it('covers the seven call formats', () => {
     expect(TARGETS.map((target) => target.id)).toEqual([
       'anthropic',
       'openai-chat',
@@ -32,6 +32,7 @@ describe('playground engine', () => {
       'ai-sdk',
       'langchain',
       'mcp',
+      'gemini',
     ]);
   });
 
@@ -54,6 +55,7 @@ describe('playground engine', () => {
     expect(views['ai-sdk']).toMatchObject({ metadata: { destructive: true } });
     expect(views.langchain).toMatchObject({ name: 'delete_file', metadata: { destructive: true } });
     expect(views.anthropic).toMatchObject({ input_schema: { required: ['path'] } });
+    expect(views.gemini).toMatchObject({ parameters: { type: 'OBJECT', required: ['path'] } });
     expect(JSON.parse(JSON.stringify(views))).toEqual(views);
   });
 
@@ -90,6 +92,19 @@ describe('playground engine', () => {
       timeoutMs: 20,
     });
     expect(result).toEqual({ status: 'timeout' });
+  });
+
+  it('shows the Gemini export error for a schema outside its subset', () => {
+    const tool = compiled(
+      "defineTool({ name: 'repeat', description: 'Repeats.', input: z.object({ times: z.number().positive() }), execute: () => 'ok' })",
+    );
+    const gemini = TARGETS.find((target) => target.id === 'gemini');
+    expect(gemini?.exportView(tool)).toMatchObject({
+      error: {
+        code: 'invalid_definition',
+        message: expect.stringContaining('exclusiveMinimum') as unknown,
+      },
+    });
   });
 
   it('explains definition and argument errors', () => {
