@@ -17,6 +17,7 @@ import { langChainFormat, toLangChainTool } from 'tool-once/langchain';
 import { mcpFormat, toMcpTool } from 'tool-once/mcp';
 import { toOpenAIAgentsTool } from 'tool-once/openai-agents';
 import { toClaudeAgentServer } from 'tool-once/claude-agent';
+import { geminiFormat, toGeminiFunctionDeclaration } from 'tool-once/gemini';
 import {
   openAIChatFormat,
   openAIResponsesFormat,
@@ -79,6 +80,7 @@ const exporters: [string, (t: AnyTool) => unknown][] = [
   ['MCP', toMcpTool],
   ['OpenAI Agents SDK', toOpenAIAgentsTool],
   ['Claude Agent SDK', (t) => toClaudeAgentServer(t)],
+  ['Gemini', toGeminiFunctionDeclaration],
 ];
 
 const calls: [string, ToolCallFormat<never, unknown>, unknown][] = [
@@ -104,6 +106,7 @@ const calls: [string, ToolCallFormat<never, unknown>, unknown][] = [
   ],
   ['LangChain', langChainFormat, { id: 't', name: 'get_weather', args }],
   ['MCP', mcpFormat, { name: 'get_weather', arguments: args }],
+  ['Gemini', geminiFormat, { id: 't', name: 'get_weather', args }],
 ];
 
 const rows: Row[] = [];
