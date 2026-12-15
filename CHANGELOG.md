@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/issamYahiaoui/tool-once/compare/v0.9.0...v0.10.0) (2026-12-15)
+
+### Features
+
+* export tools as Gemini function declarations ([42b4e3d](https://github.com/issamYahiaoui/tool-once/commit/42b4e3d1a2af7a005dab41dce1bb56726e8cdead))
+* show the Gemini export and call in the playground ([4d6bb65](https://github.com/issamYahiaoui/tool-once/commit/4d6bb6593cac6d41f280140f12fd0c210b161ad3))
+
 ## [0.9.0](https://github.com/issamYahiaoui/tool-once/compare/v0.8.0...v0.9.0) (2026-12-14)
 
 ### Features
