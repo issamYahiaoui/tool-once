@@ -25,6 +25,7 @@ const ENTRIES = [
   'mcp',
   'openai-agents',
   'claude-agent',
+  'gemini',
 ] as const;
 
 interface Deterministic {

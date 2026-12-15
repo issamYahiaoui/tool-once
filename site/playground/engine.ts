@@ -13,6 +13,11 @@ import {
 } from '../../src/index.js';
 import { aiSdkFormat, toAiSdkTool, type AiSdkToolCall } from '../../src/ai.js';
 import { anthropicFormat, toAnthropicTool, type AnthropicToolUse } from '../../src/anthropic.js';
+import {
+  geminiFormat,
+  toGeminiFunctionDeclaration,
+  type GeminiFunctionCall,
+} from '../../src/gemini.js';
 import { langChainFormat, toLangChainTool, type LangChainToolCall } from '../../src/langchain.js';
 import { mcpFormat, toMcpTool, type McpToolCall } from '../../src/mcp.js';
 import {
@@ -190,7 +195,31 @@ export const TARGETS: readonly Target[] = [
     (name, args): McpToolCall => ({ name, arguments: args as Record<string, unknown> }),
     mcpFormat,
   ),
+  format(
+    'gemini',
+    'Google Gemini',
+    geminiExportView,
+    (name, args): GeminiFunctionCall => ({
+      id: CALL_ID,
+      name,
+      args: args as Record<string, unknown>,
+    }),
+    geminiFormat,
+  ),
 ];
+
+/**
+ * The Gemini declaration in its default schema subset. A definition the subset cannot express
+ * shows the export error instead, since that is what the exporter would throw.
+ */
+function geminiExportView(tool: AnyTool): unknown {
+  try {
+    return toJson(toGeminiFunctionDeclaration(tool));
+  } catch (error) {
+    if (!(error instanceof ToolOnceError)) throw error;
+    return { error: { code: error.code, message: error.message } };
+  }
+}
 
 async function runCall<Call, Reply>(
   tool: AnyTool,

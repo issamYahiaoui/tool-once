@@ -49,6 +49,15 @@ of their surface this library touches at runtime, the less breaks.
   as `serveMcpTools` does: the model sees the exact JSON Schema, `destructiveHint` is set, and
   every failure is the shared error body. The SDK bundles its own MCP server class, so only its
   documented `instance` is used, through the MCP request handler API.
+- **Gemini gets its schema subset, and a refusal instead of a lossy copy.** The Gemini API
+  takes `parameters` as a restricted OpenAPI 3.0 `Schema` (upper-case types, int64 counts as
+  strings, string enums only, no exclusive bounds, `multipleOf`, `$ref` or open maps). The
+  exporter converts Zod's OpenAPI 3.0 output keyword by keyword and throws `ToolDefinitionError`
+  for anything outside the subset, naming the keyword and the field: dropping a constraint would
+  let the model send calls the tool then rejects. `{ schema: 'json-schema' }` sends the full JSON
+  Schema as `parametersJsonSchema` for callers who want it. The schema types come from
+  `@google/genai` as types only, because its `Type` is an enum that plain strings cannot satisfy;
+  nothing from the SDK is loaded at runtime.
 - **OpenAI `strict` is off by default, and opt-in.** Strict mode requires every property to be
   required and every object closed, which changes the schema the model sees. With
   `{ strict: true }` the exporter rewrites the schema (optional properties become nullable,

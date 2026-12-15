@@ -1,6 +1,6 @@
 {
-  "commit": "224ef1d",
-  "date": "2026-12-14",
+  "commit": "160af69",
+  "date": "2026-12-15",
   "node": "v22.23.5",
   "machine": "Intel(R) Xeon(R) Processor @ 2.10GHz (4 cores), linux x64",
   "method": {
@@ -13,98 +13,110 @@
     {
       "group": "baseline",
       "name": "direct execute (no validation)",
-      "p50_us": 0.08,
-      "p95_us": 0.17
+      "p50_us": 0.07,
+      "p95_us": 0.13
     },
     {
       "group": "baseline",
       "name": "tool.run (validate + execute)",
-      "p50_us": 0.89,
-      "p95_us": 1.27
+      "p50_us": 0.91,
+      "p95_us": 1.6
     },
     {
       "group": "export",
       "name": "Anthropic",
-      "p50_us": 2.74,
-      "p95_us": 3.51
+      "p50_us": 2.65,
+      "p95_us": 3.71
     },
     {
       "group": "export",
       "name": "OpenAI Chat",
-      "p50_us": 2.91,
-      "p95_us": 3.63
+      "p50_us": 2.75,
+      "p95_us": 3.28
     },
     {
       "group": "export",
       "name": "OpenAI Responses",
-      "p50_us": 2.89,
-      "p95_us": 3.74
+      "p50_us": 2.92,
+      "p95_us": 3.24
     },
     {
       "group": "export",
       "name": "Vercel AI SDK",
-      "p50_us": 0.23,
-      "p95_us": 0.66
+      "p50_us": 0.2,
+      "p95_us": 0.51
     },
     {
       "group": "export",
       "name": "LangChain",
-      "p50_us": 0.32,
-      "p95_us": 0.96
+      "p50_us": 0.28,
+      "p95_us": 0.67
     },
     {
       "group": "export",
       "name": "MCP",
-      "p50_us": 2.86,
-      "p95_us": 3.43
+      "p50_us": 2.78,
+      "p95_us": 3.19
     },
     {
       "group": "export",
       "name": "OpenAI Agents SDK",
-      "p50_us": 4.05,
-      "p95_us": 12.27
+      "p50_us": 4.1,
+      "p95_us": 9.35
     },
     {
       "group": "export",
       "name": "Claude Agent SDK",
-      "p50_us": 68.28,
-      "p95_us": 82.79
+      "p50_us": 63.61,
+      "p95_us": 80.16
+    },
+    {
+      "group": "export",
+      "name": "Gemini",
+      "p50_us": 9.53,
+      "p95_us": 10.71
     },
     {
       "group": "dispatch",
       "name": "Anthropic",
-      "p50_us": 2.4,
-      "p95_us": 3.93
+      "p50_us": 2.78,
+      "p95_us": 7.11
     },
     {
       "group": "dispatch",
       "name": "OpenAI Chat",
-      "p50_us": 2.69,
-      "p95_us": 4.91
+      "p50_us": 2.57,
+      "p95_us": 3.99
     },
     {
       "group": "dispatch",
       "name": "OpenAI Responses",
-      "p50_us": 2.64,
-      "p95_us": 3.93
+      "p50_us": 2.59,
+      "p95_us": 3.75
     },
     {
       "group": "dispatch",
       "name": "Vercel AI SDK",
-      "p50_us": 2.72,
-      "p95_us": 4.05
+      "p50_us": 2.85,
+      "p95_us": 3.92
     },
     {
       "group": "dispatch",
       "name": "LangChain",
-      "p50_us": 2.5,
-      "p95_us": 3.57
+      "p50_us": 2.6,
+      "p95_us": 3.83
     },
     {
       "group": "dispatch",
       "name": "MCP",
-      "p50_us": 2.79,
-      "p95_us": 4.06
+      "p50_us": 3.02,
+      "p95_us": 4.35
+    },
+    {
+      "group": "dispatch",
+      "name": "Gemini",
+      "p50_us": 2.86,
+      "p95_us": 7.97
     }
   ]
 }

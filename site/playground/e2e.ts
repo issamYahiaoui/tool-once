@@ -76,16 +76,18 @@ after(async () => {
 
 void test('the default example shows a result in every format', async () => {
   const page = await open();
-  await statusText(page, 'All 6 formats: ok.');
-  assert.equal(await page.locator('#calls [data-target]').count(), 6);
-  assert.equal(await page.locator('#exports [data-target]').count(), 6);
+  await statusText(page, 'All 7 formats: ok.');
+  assert.equal(await page.locator('#calls [data-target]').count(), 7);
+  assert.equal(await page.locator('#exports [data-target]').count(), 7);
   const anthropic = page.locator('#calls [data-target="anthropic"]');
   assert.match(await anthropic.innerText(), /tool_result[\s\S]*Tokyo/);
   // Results are folding JSON trees from the shared blocks, each with a Copy button.
-  assert.equal(await page.locator('#exports .block .tree').count(), 6);
-  assert.equal(await page.locator('#calls .block .copy').count(), 12);
+  assert.equal(await page.locator('#exports .block .tree').count(), 7);
+  assert.equal(await page.locator('#calls .block .copy').count(), 14);
   const mcp = page.locator('#exports [data-target="mcp"]');
   assert.match(await mcp.innerText(), /destructiveHint: false/);
+  const gemini = page.locator('#calls [data-target="gemini"]');
+  assert.match(await gemini.innerText(), /name: "get_weather"[\s\S]*output/);
   await page.close();
 });
 
@@ -94,9 +96,9 @@ void test('edited arguments get the same typed error in every format', async () 
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.getByLabel('Arguments the model sends (JSON)').fill('{ "city": "" }');
-  await statusText(page, 'All 6 formats: invalid_arguments.');
+  await statusText(page, 'All 7 formats: invalid_arguments.');
   const badges = await page.locator('#calls [data-status]').allInnerTexts();
-  assert.deepEqual(badges, Array(6).fill('invalid_arguments'));
+  assert.deepEqual(badges, Array(7).fill('invalid_arguments'));
   // Nothing typed leaves the page.
   assert.deepEqual(requests, []);
   await page.close();
@@ -109,7 +111,7 @@ void test('an edited definition changes the exports and the results', async () =
   await editor.fill(source.replace("'get_weather'", "'get_forecast'").replace('? 21', '? 30'));
   await page.locator('#calls [data-target="mcp"]').filter({ hasText: '30' }).waitFor();
   assert.match(await page.locator('#exports').innerText(), /get_forecast/);
-  await statusText(page, 'All 6 formats: ok.');
+  await statusText(page, 'All 7 formats: ok.');
 
   await editor.fill("defineTool({ name: 'bad name', description: 'x', input: z.object({}) })");
   const alert = page.getByRole('alert');
@@ -121,22 +123,22 @@ void test('an edited definition changes the exports and the results', async () =
 void test('the destructive preset is denied by the beforeRun hook', async () => {
   const page = await open();
   await page.getByRole('button', { name: 'Destructive tool' }).click();
-  await statusText(page, 'All 6 formats: denied.');
+  await statusText(page, 'All 7 formats: denied.');
   await page.getByLabel(/Deny destructive calls/).uncheck();
-  await statusText(page, 'All 6 formats: ok.');
+  await statusText(page, 'All 7 formats: ok.');
   await page.close();
 });
 
 void test('it fits a phone screen and works by keyboard', async () => {
   const page = await open({ width: 390, height: 844 });
-  await statusText(page, 'All 6 formats: ok.');
+  await statusText(page, 'All 7 formats: ok.');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   assert.equal(overflow, 0);
   await page.getByRole('button', { name: 'Invalid arguments' }).focus();
   await page.keyboard.press('Enter');
-  await statusText(page, 'All 6 formats: invalid_arguments.');
+  await statusText(page, 'All 7 formats: invalid_arguments.');
   await page.close();
 });
 
