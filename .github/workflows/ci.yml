@@ -72,6 +72,38 @@ jobs:
           grep -q 'Same result in every SDK' page.html
           docker stop app
 
+  # Contract tests against the real provider APIs: on main only, and only for the providers whose
+  # key is set as a secret. Not a dependency of the release, so a provider outage cannot block one.
+  live:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - id: keys
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY$OPENAI_API_KEY$GEMINI_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Live tests skipped::No provider API key secret is set."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.keys.outputs.present == 'true'
+        uses: actions/checkout@v7
+      - if: steps.keys.outputs.present == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.keys.outputs.present == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - if: steps.keys.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.keys.outputs.present == 'true'
+        run: pnpm test:live
+
   release:
     needs: [check]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'

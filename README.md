@@ -200,9 +200,9 @@ CI fails when they are out of date.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Library source | 1715 lines of TypeScript in 28 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 197 tests in 2867 lines | Vitest, `test/` and `examples/app/test/` |
+| Tests | 197 tests in 3108 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.9 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 6.6 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 6.7 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @anthropic-ai/claude-agent-sdk, @google/genai, @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
@@ -309,6 +309,16 @@ walkthrough video; `make playground` builds the site and drives the browser play
 ([`site/playground`](site/playground)) in Chromium; `docker compose up` serves the example page
 on port 3000.
 See [`examples/app`](examples/app) for the example and [`CHANGELOG.md`](CHANGELOG.md) for releases.
+
+The fakes in `test/` prove the shapes the SDK types allow, not what the APIs accept.
+`make test-live` (`pnpm test:live`) checks that against the real APIs: for Anthropic, OpenAI
+(Chat Completions in strict mode, and Responses) and Gemini it sends the exported tools with the
+tool choice forced, dispatches the call the model makes, and sends back both a result and the
+shared error body. Each provider runs only when its key is set (`ANTHROPIC_API_KEY`,
+`OPENAI_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`) and is skipped otherwise. The usual base
+URL variables point it at a gateway, and `TOOL_ONCE_LIVE_ANTHROPIC_MODEL`,
+`TOOL_ONCE_LIVE_OPENAI_MODEL` and `TOOL_ONCE_LIVE_GEMINI_MODEL` pick the models. CI runs it on
+`main` for the providers whose key is set as a secret.
 
 ## Contributing
 

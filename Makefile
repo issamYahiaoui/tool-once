@@ -1,4 +1,4 @@
-.PHONY: install dev build lint typecheck test coverage example clean app demo docker stats stats-check bench demo-assets site playground
+.PHONY: install dev build lint typecheck test test-live coverage example clean app demo docker stats stats-check bench demo-assets site playground
 
 install:
 	pnpm install --frozen-lockfile
@@ -17,6 +17,10 @@ typecheck: build
 
 test:
 	pnpm test
+
+# Real provider calls; each provider is skipped unless its API key is set.
+test-live:
+	pnpm test:live
 
 coverage:
 	pnpm coverage
