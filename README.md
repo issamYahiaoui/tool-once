@@ -200,9 +200,9 @@ CI fails when they are out of date.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Library source | 1715 lines of TypeScript in 28 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 197 tests in 2867 lines | Vitest, `test/` and `examples/app/test/` |
+| Tests | 197 tests in 3108 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.9 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 6.6 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 6.7 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @anthropic-ai/claude-agent-sdk, @google/genai, @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
