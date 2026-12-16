@@ -310,6 +310,16 @@ walkthrough video; `make playground` builds the site and drives the browser play
 on port 3000.
 See [`examples/app`](examples/app) for the example and [`CHANGELOG.md`](CHANGELOG.md) for releases.
 
+The fakes in `test/` prove the shapes the SDK types allow, not what the APIs accept.
+`make test-live` (`pnpm test:live`) checks that against the real APIs: for Anthropic, OpenAI
+(Chat Completions in strict mode, and Responses) and Gemini it sends the exported tools with the
+tool choice forced, dispatches the call the model makes, and sends back both a result and the
+shared error body. Each provider runs only when its key is set (`ANTHROPIC_API_KEY`,
+`OPENAI_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`) and is skipped otherwise. The usual base
+URL variables point it at a gateway, and `TOOL_ONCE_LIVE_ANTHROPIC_MODEL`,
+`TOOL_ONCE_LIVE_OPENAI_MODEL` and `TOOL_ONCE_LIVE_GEMINI_MODEL` pick the models. CI runs it on
+`main` for the providers whose key is set as a secret.
+
 ## Contributing
 
 Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/tool-once/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
