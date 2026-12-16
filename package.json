@@ -75,6 +75,7 @@
     "typecheck": "pnpm build && tsc -p tsconfig.json --noEmit && tsc -p demo/tsconfig.json && tsc -p site/playground/tsconfig.json && pnpm --filter tool-once-example-app typecheck",
     "test": "pnpm build && vitest run",
     "test:watch": "vitest",
+    "test:live": "pnpm build && vitest run --config vitest.live.config.ts",
     "coverage": "pnpm build && vitest run --coverage",
     "example": "pnpm build && node examples/basic.ts",
     "commitlint": "commitlint --last",
