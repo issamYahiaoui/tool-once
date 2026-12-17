@@ -49,6 +49,8 @@ jobs:
       - run: pnpm typecheck
       # Runs the whole suite with coverage and fails if the README numbers are out of date.
       - run: node scripts/stats.ts --check
+      # Packs the package and checks every entry point's exports and types with publint and attw.
+      - run: node scripts/check-package.ts
       - run: pnpm example
       - run: pnpm --filter tool-once-example-app build
       - run: pnpm --filter tool-once-example-app demo

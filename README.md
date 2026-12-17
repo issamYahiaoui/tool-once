@@ -200,9 +200,9 @@ CI fails when they are out of date.
 | Metric | Value | How it was measured |
 |---|---|---|
 | Library source | 1715 lines of TypeScript in 28 files | `cloc` on tracked files in `src/` (code lines, no blanks or comments) |
-| Tests | 197 tests in 3108 lines | Vitest, `test/` and `examples/app/test/` |
+| Tests | 200 tests in 3163 lines | Vitest, `test/` and `examples/app/test/` |
 | Line coverage | 98.9 % of `src/` | `vitest run --coverage` (v8) |
-| Test suite wall time | 6.7 s | `make stats`, including type tests and the example's end-to-end test |
+| Test suite wall time | 7.7 s | `make stats`, including type tests and the example's end-to-end test |
 | Example app | 703 lines in 23 files | `cloc` on tracked files in `examples/`, without tests |
 | Runtime dependencies | 0 direct; 1 required peer (zod) | `package.json`; @anthropic-ai/claude-agent-sdk, @google/genai, @langchain/core, @modelcontextprotocol/sdk, @openai/agents, @opentelemetry/api are optional peers, loaded only by the entry point or feature that uses them |
 | Bundle size, core | 20.1 kB (5.7 kB gzip) | `dist/index.js` and its relative imports, unminified |
@@ -269,6 +269,12 @@ flowchart LR
 - **Tracing through an optional peer.** `@opentelemetry/api` is imported lazily on the first
   dispatch, so the one-runtime-dependency rule holds; the pinned convention version is recorded in
   [ADR 5](docs/adr/0005-opentelemetry-execute-tool-spans.md).
+- **ES modules only, checked as packed.** Every entry point has `types` and `import` conditions
+  and nothing for `require`, since Node 22 and every supported SDK load ES modules. CI packs the
+  package and runs [publint](https://publint.dev) and
+  [Are the types wrong?](https://github.com/arethetypeswrong/arethetypeswrong.github.io) with its
+  `esm-only` profile on the tarball, so a broken `exports` map or a missing declaration file
+  fails a pull request instead of a release.
 - **The playground runs the library, not a copy.** The browser page bundles `src/` with esbuild
   and calls the real exporters and `dispatch`; no model is called and nothing typed leaves the
   tab ([ADR 6](docs/adr/0006-browser-playground.md)).
@@ -305,7 +311,8 @@ If you only ever target one SDK, its own helper is the better choice.
 
 `make lint typecheck test` runs everything CI runs, with no API keys. `make stats` and
 `make bench` regenerate the numbers; `make demo-assets` re-records the demo GIF and the
-walkthrough video; `make playground` builds the site and drives the browser playground
+walkthrough video; `make check-package` packs the package and checks its `exports` and types
+for every entry point; `make playground` builds the site and drives the browser playground
 ([`site/playground`](site/playground)) in Chromium; `docker compose up` serves the example page
 on port 3000.
 See [`examples/app`](examples/app) for the example and [`CHANGELOG.md`](CHANGELOG.md) for releases.
