@@ -1,4 +1,4 @@
-.PHONY: install dev build lint typecheck test test-live coverage example clean app demo docker stats stats-check bench demo-assets site playground
+.PHONY: install dev build lint typecheck test test-live coverage example clean app demo docker stats stats-check bench check-package demo-assets site playground
 
 install:
 	pnpm install --frozen-lockfile
@@ -51,6 +51,10 @@ stats-check:
 bench:
 	pnpm build
 	node bench/bench.ts
+
+# Packs the package and runs publint and attw on the tarball, as CI does.
+check-package:
+	pnpm check:package
 
 demo-assets:
 	pnpm example:app
