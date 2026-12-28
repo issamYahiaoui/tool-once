@@ -1,6 +1,6 @@
 # 5. OpenTelemetry `execute_tool` spans from dispatch
 
-Status: accepted (backlog: OpenTelemetry spans)
+Status: accepted
 
 ## Context
 
